@@ -6,9 +6,14 @@ const PRODUCT_IDS = (process.env?.EXPO_PUBLIC_IAP_PRODUCT_IDS || '').split(',').
 
 const purchaseListeners = new Set();
 let connected = false;
+const iapSupported = !InAppPurchases?.__isStub;
 
 async function ensureConnection() {
   if (connected) return true;
+  if (!iapSupported) {
+    console.warn('[iap] In-app purchases module is unavailable in this environment.');
+    return false;
+  }
   try {
     await InAppPurchases.connectAsync();
     connected = true;
@@ -23,23 +28,58 @@ function notify(event) {
   purchaseListeners.forEach((listener) => listener(event));
 }
 
-InAppPurchases.setPurchaseListener(({ responseCode, results, errorCode }) => {
-  if (responseCode === InAppPurchases.IAPResponseCode.OK) {
-    results?.forEach((purchase) => {
-      if (!purchase.acknowledged) {
-        InAppPurchases.finishTransactionAsync(purchase, false).catch((err) => console.warn('[iap] finish failed', err));
-      }
-      analytics.track('purchase_completed', { productId: purchase.productId, orderId: purchase.orderId });
-      notify({ type: 'purchase', purchase });
-    });
-  } else if (responseCode === InAppPurchases.IAPResponseCode.USER_CANCELED) {
-    analytics.track('purchase_cancelled', {});
-    notify({ type: 'cancelled' });
-  } else {
-    analytics.track('purchase_error', { code: errorCode });
-    notify({ type: 'error', errorCode });
+if (iapSupported) {
+  InAppPurchases.setPurchaseListener(({ responseCode, results, errorCode }) => {
+    if (responseCode === InAppPurchases.IAPResponseCode.OK) {
+      results?.forEach((purchase) => {
+        if (!purchase.acknowledged) {
+          InAppPurchases.finishTransactionAsync(purchase, false).catch((err) => console.warn('[iap] finish failed', err));
+        }
+        analytics.track('purchase_completed', { productId: purchase.productId, orderId: purchase.orderId });
+        notify({ type: 'purchase', purchase });
+      });
+    } else if (responseCode === InAppPurchases.IAPResponseCode.USER_CANCELED) {
+      analytics.track('purchase_cancelled', {});
+      notify({ type: 'cancelled' });
+    } else {
+      analytics.track('purchase_error', { code: errorCode });
+      notify({ type: 'error', errorCode });
+    }
+  });
+}
+
+function isPurchaseActive(purchase) {
+  if (!purchase) return false;
+  const { purchaseState, acknowledged, autoRenewing, expirationTime, expiresDateMs, expiresDate, isAcknowledgedAndroid } = purchase;
+  if (typeof purchaseState === 'number' && InAppPurchases?.InAppPurchaseState) {
+    if (purchaseState !== InAppPurchases.InAppPurchaseState.PURCHASED && purchaseState !== InAppPurchases.InAppPurchaseState.RESTORED) {
+      return false;
+    }
   }
-});
+
+  const expiryCandidates = [expirationTime, expiresDateMs, expiresDate].filter(Boolean);
+  if (expiryCandidates.length) {
+    const latestExpiry = Math.max(
+      ...expiryCandidates.map((value) => {
+        const date = typeof value === 'string' ? Number(value) : value;
+        if (!Number.isFinite(date)) {
+          const parsed = Date.parse(value);
+          return Number.isFinite(parsed) ? parsed : 0;
+        }
+        return value > 1e12 ? value : value * 1000;
+      }),
+    );
+    if (Number.isFinite(latestExpiry) && latestExpiry > 0) {
+      return latestExpiry > Date.now();
+    }
+  }
+
+  if (typeof autoRenewing === 'boolean') {
+    return autoRenewing || acknowledged || isAcknowledgedAndroid;
+  }
+
+  return Boolean(acknowledged || isAcknowledgedAndroid);
+}
 
 export function usePurchases() {
   const [status, setStatus] = useState('idle');
@@ -49,6 +89,12 @@ export function usePurchases() {
 
   useEffect(() => {
     let mounted = true;
+    if (!iapSupported) {
+      setStatus('unavailable');
+      return () => {
+        mounted = false;
+      };
+    }
     (async () => {
       const ok = await ensureConnection();
       if (!mounted || !ok) return;
@@ -68,6 +114,7 @@ export function usePurchases() {
   }, []);
 
   useEffect(() => {
+    if (!iapSupported) return undefined;
     const listener = (event) => {
       if (event.type === 'purchase') {
         setEntitlementActive(true);
@@ -86,6 +133,9 @@ export function usePurchases() {
   }, []);
 
   const purchasePremium = useCallback(async () => {
+    if (!iapSupported) {
+      throw new Error('In-app purchases are not available in this build.');
+    }
     if (!PRODUCT_IDS.length) {
       throw new Error('No product identifiers configured');
     }
@@ -95,13 +145,23 @@ export function usePurchases() {
   }, []);
 
   const restorePurchases = useCallback(async () => {
+    if (!iapSupported) {
+      setStatus('unavailable');
+      setEntitlementActive(false);
+      analytics.track('purchase_restore_attempted', { restored: false, reason: 'unavailable' });
+      return false;
+    }
     setStatus('restoring');
     await ensureConnection();
     const { results } = await InAppPurchases.getPurchaseHistoryAsync();
-    const hasActive = results?.some((result) => result?.acknowledged);
-    setEntitlementActive(Boolean(hasActive));
+    const qualifying = (results || []).filter((result) => PRODUCT_IDS.includes(result?.productId) && isPurchaseActive(result));
+    const hasActive = qualifying.length > 0;
+    setEntitlementActive(hasActive);
     setStatus(hasActive ? 'restored' : 'idle');
     analytics.track('purchase_restore_attempted', { restored: hasActive });
+    if (!hasActive) {
+      notify({ type: 'restore_empty' });
+    }
     return hasActive;
   }, []);
 
