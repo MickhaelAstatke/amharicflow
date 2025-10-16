@@ -2,12 +2,24 @@
   "id": "A1-Fidel-QA",
   "title": "Fidel Basics 5 – ቀ series",
   "description": "Tackle the ejective ቀ family with listening contrast drills.",
-  "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "10+",
+    "cefr": "A1",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Meet ቀ-series",
-      "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "10+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Fidel-QA:L1:I1",
@@ -16,10 +28,31 @@
           "char": "ቀ",
           "latin": "ḳä",
           "meaning": "strong k sound",
-          "audio": { "uri": "https://audio.amharicflow.app/fidel/qa/qa.m4a", "label": "Native speaker — ቀ (ḳä)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/qa/qa.m4a",
+            "label": "Native speaker — ቀ (ḳä)"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the ejective letter ḳä.", "am": "የቀ ጥቃቅነትን ይስሙ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the ejective letter ḳä.",
+            "am": "የቀ ጥቃቅነትን ይስሙ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Fidel-QA:L1:I2",
@@ -28,42 +61,164 @@
           "char": "ቁ",
           "latin": "ḳu",
           "meaning": "koo ejective",
-          "audio": { "uri": "https://audio.amharicflow.app/fidel/qa/qu.m4a", "label": "Native speaker — ቁ (ḳu)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/qa/qu.m4a",
+            "label": "Native speaker — ቁ (ḳu)"
+          },
           "distractors": [],
-          "localizations": { "en": "Practice the syllable ḳu.", "am": "ቁን ይናገሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "localizations": {
+            "en": "Practice the syllable ḳu.",
+            "am": "ቁን ይናገሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Fidel-QA:L1:I3",
           "type": "choice",
           "prompt": "Select the ejective character pronounced ḳä.",
-          "choices": ["ቀ", "ከ", "ገ", "ቈ"],
+          "choices": [
+            "ቀ",
+            "ከ",
+            "ገ",
+            "ቈ"
+          ],
           "answer": "ቀ",
-          "distractors": ["ከ", "ገ", "ቈ"],
-          "localizations": { "en": "Choose the fidel letter ḳä.", "am": "የቀ ፊደልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "distractors": [
+            "ከ",
+            "ገ",
+            "ቈ"
+          ],
+          "localizations": {
+            "en": "Choose the fidel letter ḳä.",
+            "am": "የቀ ፊደልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Fidel-QA:L1:I4",
           "type": "choice",
           "prompt": "Which syllable spells ḳo?",
-          "choices": ["ቀ", "ቁ", "ቆ", "ቊ"],
+          "choices": [
+            "ቀ",
+            "ቁ",
+            "ቆ",
+            "ቊ"
+          ],
           "answer": "ቆ",
-          "distractors": ["ቀ", "ቁ", "ቊ"],
-          "localizations": { "en": "Identify the syllable ḳo.", "am": "የቆ ቃልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "distractors": [
+            "ቀ",
+            "ቁ",
+            "ቊ"
+          ],
+          "localizations": {
+            "en": "Identify the syllable ḳo.",
+            "am": "የቆ ቃልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Fidel-QA:L1:I5",
           "type": "build",
           "prompt": "Build the word ቅርብ (close).",
           "target": "ቅርብ",
-          "pieces": ["ቅ", "ር", "ብ", "ቀ"],
-          "distractors": ["ቀ"],
-          "localizations": { "en": "Arrange to spell qerib.", "am": "ቅርብን ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "pieces": [
+            "ቅ",
+            "ር",
+            "ብ",
+            "ቀ"
+          ],
+          "distractors": [
+            "ቀ"
+          ],
+          "localizations": {
+            "en": "Arrange to spell qerib.",
+            "am": "ቅርብን ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Meet ቀ-series together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Meet ቀ-series”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "10+",
+          "min": 10
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "10+",
+      "min": 10
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  }
 }

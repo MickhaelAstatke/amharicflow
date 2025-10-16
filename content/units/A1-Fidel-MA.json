@@ -2,12 +2,24 @@
   "id": "A1-Fidel-MA",
   "title": "Fidel Basics 3 – መ series",
   "description": "Explore the nasal መ family with reading drills and handwriting cues.",
-  "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "8+",
+    "cefr": "A1",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Meet መ-series",
-      "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Fidel-MA:L1:I1",
@@ -16,10 +28,31 @@
           "char": "መ",
           "latin": "mä",
           "meaning": "m as in mom",
-          "audio": { "uri": "https://audio.amharicflow.app/fidel/ma/ma.m4a", "label": "Native speaker — መ (mä)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/ma/ma.m4a",
+            "label": "Native speaker — መ (mä)"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the fidel letter mä.", "am": "የመ ፊደልን ይመልከቱ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the fidel letter mä.",
+            "am": "የመ ፊደልን ይመልከቱ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Fidel-MA:L1:I2",
@@ -28,42 +61,163 @@
           "char": "ሙ",
           "latin": "mu",
           "meaning": "moo sound",
-          "audio": { "uri": "https://audio.amharicflow.app/fidel/ma/mu.m4a", "label": "Native speaker — ሙ (mu)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/ma/mu.m4a",
+            "label": "Native speaker — ሙ (mu)"
+          },
           "distractors": [],
-          "localizations": { "en": "Practice saying mu.", "am": "ሙን ይናገሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "localizations": {
+            "en": "Practice saying mu.",
+            "am": "ሙን ይናገሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Fidel-MA:L1:I3",
           "type": "choice",
           "prompt": "Select the character for mä.",
-          "choices": ["መ", "ሙ", "ሚ", "ማ"],
+          "choices": [
+            "መ",
+            "ሙ",
+            "ሚ",
+            "ማ"
+          ],
           "answer": "መ",
-          "distractors": ["ሙ", "ሚ", "ማ"],
-          "localizations": { "en": "Choose the fidel letter mä.", "am": "የmä ፊደልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "distractors": [
+            "ሙ",
+            "ሚ",
+            "ማ"
+          ],
+          "localizations": {
+            "en": "Choose the fidel letter mä.",
+            "am": "የmä ፊደልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Fidel-MA:L1:I4",
           "type": "choice",
           "prompt": "Which syllable reads mi?",
-          "choices": ["ሙ", "ሚ", "ማ", "ሜ"],
+          "choices": [
+            "ሙ",
+            "ሚ",
+            "ማ",
+            "ሜ"
+          ],
           "answer": "ሚ",
-          "distractors": ["ሙ", "ማ", "ሜ"],
-          "localizations": { "en": "Identify the syllable mi.", "am": "የmi ቃልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "distractors": [
+            "ሙ",
+            "ማ",
+            "ሜ"
+          ],
+          "localizations": {
+            "en": "Identify the syllable mi.",
+            "am": "የmi ቃልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Fidel-MA:L1:I5",
           "type": "build",
           "prompt": "Arrange syllables to make ማር (honey).",
           "target": "ማር",
-          "pieces": ["ማ", "ር", "ሙ"],
-          "distractors": ["ሙ"],
-          "localizations": { "en": "Build the word mar.", "am": "ማርን ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "pieces": [
+            "ማ",
+            "ር",
+            "ሙ"
+          ],
+          "distractors": [
+            "ሙ"
+          ],
+          "localizations": {
+            "en": "Build the word mar.",
+            "am": "ማርን ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Meet መ-series together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Meet መ-series”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "8+",
+          "min": 8
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "8+",
+      "min": 8
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  }
 }

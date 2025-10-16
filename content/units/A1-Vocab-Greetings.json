@@ -2,12 +2,24 @@
   "id": "A1-Vocab-Greetings",
   "title": "Vocabulary – Greetings and Introductions",
   "description": "Learn essential greetings, polite phrases, and self-introduction vocabulary.",
-  "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "12+",
+    "cefr": "A1",
+    "goals": [
+      "conversation",
+      "travel"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Say Hello",
-      "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Vocab-Greetings:L1:I1",
@@ -16,10 +28,31 @@
           "word": "ሰላም",
           "latin": "selam",
           "meaning": "peace / hello",
-          "audio": { "uri": "https://audio.amharicflow.app/vocab/greetings/selam.m4a", "label": "Native speaker — ሰላም (hello)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/vocab/greetings/selam.m4a",
+            "label": "Native speaker — ሰላም (hello)"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the greeting selam.", "am": "የሰላም ሰላምታን ይማሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the greeting selam.",
+            "am": "የሰላም ሰላምታን ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Say “ሰላም” with a smile! It means peace / hello. Try clapping the beats as you say it.",
+            "adultNotes": "“ሰላም” translates to peace / hello. Notice the tone and any polite endings as you practice."
+          }
         },
         {
           "id": "A1-Vocab-Greetings:L1:I2",
@@ -28,32 +61,126 @@
           "word": "እንዴት ነህ?",
           "latin": "endet näh?",
           "meaning": "How are you? (to a male)",
-          "audio": { "uri": "https://audio.amharicflow.app/vocab/greetings/endet-neh.m4a", "label": "Native speaker — እንዴት ነህ?" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/vocab/greetings/endet-neh.m4a",
+            "label": "Native speaker — እንዴት ነህ?"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn to say endet näh?", "am": "\u12A5\u1295\u1304\u1275 \u1290\u1205? በመለስ ይማሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn to say endet näh?",
+            "am": "እንጄት ነህ? በመለስ ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Say “እንዴት ነህ?” with a smile! It means How are you? (to a male). Try clapping the beats as you say it.",
+            "adultNotes": "“እንዴት ነህ?” translates to How are you? (to a male). Notice the tone and any polite endings as you practice."
+          }
         },
         {
           "id": "A1-Vocab-Greetings:L1:I3",
           "type": "choice",
           "prompt": "Which phrase means 'peace/hello'?",
-          "choices": ["ሰላም", "ጤና ይስጥልኝ", "እባክህ", "አዎ"],
+          "choices": [
+            "ሰላም",
+            "ጤና ይስጥልኝ",
+            "እባክህ",
+            "አዎ"
+          ],
           "answer": "ሰላም",
-          "distractors": ["ጤና ይስጥልኝ", "እባክህ", "አዎ"],
-          "localizations": { "en": "Select the word that means hello.", "am": "ሰላምታ የሆነውን ቃል ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "distractors": [
+            "ጤና ይስጥልኝ",
+            "እባክህ",
+            "አዎ"
+          ],
+          "localizations": {
+            "en": "Select the word that means hello.",
+            "am": "ሰላምታ የሆነውን ቃል ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Vocab-Greetings:L1:I4",
           "type": "build",
           "prompt": "Arrange the phrase እንዴት ነሽ? (How are you? to a female).",
           "target": "እንዴት ነሽ?",
-          "pieces": ["እንዴት", "ነሽ?", "ሰላም"],
-          "distractors": ["ሰላም"],
-          "localizations": { "en": "Build the question endet nesh?", "am": "\u12A5\u1295\u1304\u1275 \u1290\u123D? ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "pieces": [
+            "እንዴት",
+            "ነሽ?",
+            "ሰላም"
+          ],
+          "distractors": [
+            "ሰላም"
+          ],
+          "localizations": {
+            "en": "Build the question endet nesh?",
+            "am": "እንጄት ነሽ? ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Say Hello together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Say Hello”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "12+",
+          "min": 12
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "12+",
+      "min": 12
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "conversation",
+      "travel"
+    ]
+  }
 }

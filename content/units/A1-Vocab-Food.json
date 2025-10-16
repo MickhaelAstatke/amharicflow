@@ -2,12 +2,24 @@
   "id": "A1-Vocab-Food",
   "title": "Vocabulary – Everyday Foods",
   "description": "Recognize staple Ethiopian foods and market phrases.",
-  "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "12+",
+    "cefr": "A1",
+    "goals": [
+      "travel",
+      "daily-life"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Market Essentials",
-      "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Vocab-Food:L1:I1",
@@ -16,10 +28,31 @@
           "word": "እንጀራ",
           "latin": "ənjera",
           "meaning": "sourdough flatbread",
-          "audio": { "uri": "https://audio.amharicflow.app/vocab/food/injera.m4a", "label": "Native speaker — እንጀራ" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/vocab/food/injera.m4a",
+            "label": "Native speaker — እንጀራ"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the staple food injera.", "am": "ዋናውን ምግብ እንጀራን ይወቁ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the staple food injera.",
+            "am": "ዋናውን ምግብ እንጀራን ይወቁ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Say “እንጀራ” with a smile! It means sourdough flatbread. Try clapping the beats as you say it.",
+            "adultNotes": "“እንጀራ” translates to sourdough flatbread. Notice the tone and any polite endings as you practice."
+          }
         },
         {
           "id": "A1-Vocab-Food:L1:I2",
@@ -28,32 +61,126 @@
           "word": "ቡና",
           "latin": "buna",
           "meaning": "coffee",
-          "audio": { "uri": "https://audio.amharicflow.app/vocab/food/buna.m4a", "label": "Native speaker — ቡና" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/vocab/food/buna.m4a",
+            "label": "Native speaker — ቡና"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the word buna.", "am": "የቡና ቃልን ይማሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the word buna.",
+            "am": "የቡና ቃልን ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Say “ቡና” with a smile! It means coffee. Try clapping the beats as you say it.",
+            "adultNotes": "“ቡና” translates to coffee. Notice the tone and any polite endings as you practice."
+          }
         },
         {
           "id": "A1-Vocab-Food:L1:I3",
           "type": "choice",
           "prompt": "Which word means coffee?",
-          "choices": ["ቡና", "በርበሬ", "እንጀራ", "ዱርሽ"],
+          "choices": [
+            "ቡና",
+            "በርበሬ",
+            "እንጀራ",
+            "ዱርሽ"
+          ],
           "answer": "ቡና",
-          "distractors": ["በርበሬ", "እንጀራ", "ዱርሽ"],
-          "localizations": { "en": "Select the word for coffee.", "am": "የቡና ቃልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "distractors": [
+            "በርበሬ",
+            "እንጀራ",
+            "ዱርሽ"
+          ],
+          "localizations": {
+            "en": "Select the word for coffee.",
+            "am": "የቡና ቃልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Vocab-Food:L1:I4",
           "type": "build",
           "prompt": "Arrange the phrase ቡና እባክህ (coffee please).",
           "target": "ቡና እባክህ",
-          "pieces": ["ቡና", "እባክህ", "እንጀራ"],
-          "distractors": ["እንጀራ"],
-          "localizations": { "en": "Build the polite request buna ebakih.", "am": "ቡና እባክህ ይህን ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "pieces": [
+            "ቡና",
+            "እባክህ",
+            "እንጀራ"
+          ],
+          "distractors": [
+            "እንጀራ"
+          ],
+          "localizations": {
+            "en": "Build the polite request buna ebakih.",
+            "am": "ቡና እባክህ ይህን ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Market Essentials together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Market Essentials”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "12+",
+          "min": 12
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "12+",
+      "min": 12
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "travel",
+      "daily-life"
+    ]
+  }
 }

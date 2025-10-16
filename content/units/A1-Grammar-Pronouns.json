@@ -2,12 +2,24 @@
   "id": "A1-Grammar-Pronouns",
   "title": "Grammar – Personal Pronouns",
   "description": "Understand subject pronouns and polite forms in basic Amharic sentences.",
-  "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "12+",
+    "cefr": "A1",
+    "goals": [
+      "grammar",
+      "fluency"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Pronoun Basics",
-      "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Grammar-Pronouns:L1:I1",
@@ -16,10 +28,31 @@
           "word": "እኔ",
           "latin": "ənä",
           "meaning": "I / me",
-          "audio": { "uri": "https://audio.amharicflow.app/pronouns/ene.m4a", "label": "Native speaker — እኔ (I)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/pronouns/ene.m4a",
+            "label": "Native speaker — እኔ (I)"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the pronoun I.", "am": "የእኔ ስምን ይማሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the pronoun I.",
+            "am": "የእኔ ስምን ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Say “እኔ” with a smile! It means I / me. Try clapping the beats as you say it.",
+            "adultNotes": "“እኔ” translates to I / me. Notice the tone and any polite endings as you practice."
+          }
         },
         {
           "id": "A1-Grammar-Pronouns:L1:I2",
@@ -28,42 +61,164 @@
           "word": "አንተ",
           "latin": "anta",
           "meaning": "you (masc.)",
-          "audio": { "uri": "https://audio.amharicflow.app/pronouns/anta.m4a", "label": "Native speaker — አንተ (you masculine)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/pronouns/anta.m4a",
+            "label": "Native speaker — አንተ (you masculine)"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the pronoun you (male).", "am": "የአንተን ቃል ይወቁ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the pronoun you (male).",
+            "am": "የአንተን ቃል ይወቁ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Say “አንተ” with a smile! It means you (masc.). Try clapping the beats as you say it.",
+            "adultNotes": "“አንተ” translates to you (masc.). Notice the tone and any polite endings as you practice."
+          }
         },
         {
           "id": "A1-Grammar-Pronouns:L1:I3",
           "type": "choice",
           "prompt": "Which pronoun means 'I'?",
-          "choices": ["እኔ", "አንተ", "አንቺ", "እርስዎ"],
+          "choices": [
+            "እኔ",
+            "አንተ",
+            "አንቺ",
+            "እርስዎ"
+          ],
           "answer": "እኔ",
-          "distractors": ["አንተ", "አንቺ", "እርስዎ"],
-          "localizations": { "en": "Select the pronoun for I.", "am": "\u12A5\u1295\u12F0 \u12E8I ስምን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "distractors": [
+            "አንተ",
+            "አንቺ",
+            "እርስዎ"
+          ],
+          "localizations": {
+            "en": "Select the pronoun for I.",
+            "am": "እንደ የI ስምን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Grammar-Pronouns:L1:I4",
           "type": "choice",
           "prompt": "Choose the polite 'you' pronoun.",
-          "choices": ["አንተ", "አንቺ", "እርስዎ", "እኛ"],
+          "choices": [
+            "አንተ",
+            "አንቺ",
+            "እርስዎ",
+            "እኛ"
+          ],
           "answer": "እርስዎ",
-          "distractors": ["አንተ", "አንቺ", "እኛ"],
-          "localizations": { "en": "Identify the polite you.", "am": "የእርስዎን ቃል ይመርጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "distractors": [
+            "አንተ",
+            "አንቺ",
+            "እኛ"
+          ],
+          "localizations": {
+            "en": "Identify the polite you.",
+            "am": "የእርስዎን ቃል ይመርጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Grammar-Pronouns:L1:I5",
           "type": "build",
           "prompt": "Arrange the sentence እኔ ቡና እጠጣለሁ (I drink coffee).",
           "target": "እኔ ቡና እጠጣለሁ",
-          "pieces": ["እኔ", "ቡና", "እጠጣለሁ", "እርስዎ"],
-          "distractors": ["እርስዎ"],
-          "localizations": { "en": "Build the sentence I drink coffee.", "am": "እኔ ቡና እጠጣለሁን ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "pieces": [
+            "እኔ",
+            "ቡና",
+            "እጠጣለሁ",
+            "እርስዎ"
+          ],
+          "distractors": [
+            "እርስዎ"
+          ],
+          "localizations": {
+            "en": "Build the sentence I drink coffee.",
+            "am": "እኔ ቡና እጠጣለሁን ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Pronoun Basics together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Pronoun Basics”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "12+",
+          "min": 12
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "12+",
+      "min": 12
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "grammar",
+      "fluency"
+    ]
+  }
 }
