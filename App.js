@@ -16,6 +16,9 @@ import {
   useDesignSystem,
   useResponsiveScreen,
 } from './designSystem';
+import { backendClient } from './services/backendClient';
+import { analytics } from './services/analytics';
+import { usePurchases } from './services/purchases';
 
 // Pure helper for tests and UI: check if picked pieces form target (exact order)
 export function isExactBuild(target, pickedArray) {
@@ -45,6 +48,15 @@ const fromJSON = (v, fallback) => {
 
 // Persistent store with memory fallback
 const __mem = Object.create(null);
+const persistLocal = async (key, value) => {
+  if (__ASYNC) {
+    const raw = toJSON(value);
+    if (raw != null) await __ASYNC.setItem(key, raw);
+    return;
+  }
+  __mem[key] = value;
+};
+
 export const store = {
   async get(key, fallback) {
     if (__ASYNC) {
@@ -53,17 +65,24 @@ export const store = {
     }
     return key in __mem ? __mem[key] : fallback;
   },
-  async set(key, value) {
-    if (__ASYNC) {
-      const raw = toJSON(value);
-      if (raw != null) await __ASYNC.setItem(key, raw);
-      return;
+  async set(key, value, options = {}) {
+    await persistLocal(key, value);
+    if (!options?.localOnly) {
+      backendClient.queueStatePatch({ [key]: value });
     }
-    __mem[key] = value;
   },
-  async remove(key) {
-    if (__ASYNC) return __ASYNC.removeItem(key);
-    delete __mem[key];
+  async hydrate(key, value) {
+    await persistLocal(key, value);
+  },
+  async remove(key, options = {}) {
+    if (__ASYNC) {
+      await __ASYNC.removeItem(key);
+    } else {
+      delete __mem[key];
+    }
+    if (!options?.localOnly) {
+      backendClient.queueStatePatch({ [key]: null });
+    }
   }
 };
 
@@ -430,6 +449,15 @@ async function scorePronunciation(uri, target = SPEAK_TARGET) {
 }
 
 async function syncProfileWithBackend(profile) {
+  if (backendClient.isConfigured) {
+    const result = await backendClient.syncProfile(profile);
+    if (result.ok || result.skipped) {
+      return result;
+    }
+    if (!PROFILE_SYNC_URL) {
+      return result;
+    }
+  }
   if (!PROFILE_SYNC_URL) {
     return { ok: true, skipped: true };
   }
@@ -459,9 +487,9 @@ const useAppState = () => {
   const [xp, setXp] = useState(0);
   const [streak, setStreak] = useState(0);
   const [lastOpen, setLastOpen] = useState(null);
-  const [premium, setPremium] = useState(false); // Toggle to test paywall
-  const [reviewCards, setReviewCards] = useState({}); // {cardId: {...schedule}}
-  const [reviewStats, setReviewStats] = useState({}); // {date: {reviews, passes, fails}}
+  const [premium, setPremiumState] = useState(false);
+  const [reviewCards, setReviewCards] = useState({});
+  const [reviewStats, setReviewStats] = useState({});
   const [checkpointProgress, setCheckpointProgress] = useState({});
   const [profile, setProfile] = useState(null);
   const [profileStatus, setProfileStatus] = useState('loading');
@@ -473,48 +501,169 @@ const useAppState = () => {
     consecutiveMisses: 0,
     recommendedFrequency: 'standard',
   });
+  const [session, setSession] = useState(null);
+  const [syncStatus, setSyncStatus] = useState('idle');
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
-      const s = await store.get('xp', 0); setXp(s);
-      const st = await store.get('streak', 0); setStreak(st);
-      const lo = await store.get('lastOpen', null); setLastOpen(lo);
-      const pr = await store.get('premium', false); setPremium(pr);
-      const rc = await store.get('reviewCards', {}); setReviewCards(rc || {});
-      const rs = await store.get('reviewStats', {}); setReviewStats(rs || {});
-      const cp = await store.get('checkpointProgress', {}); setCheckpointProgress(cp || {});
-      const pf = await store.get('profile', null);
-      setProfile(pf || null);
-      setProfileStatus(pf ? 'ready' : 'empty');
+      const localState = {
+        xp: await store.get('xp', 0),
+        streak: await store.get('streak', 0),
+        lastOpen: await store.get('lastOpen', null),
+        premium: await store.get('premium', false),
+        reviewCards: await store.get('reviewCards', {}),
+        reviewStats: await store.get('reviewStats', {}),
+        checkpointProgress: await store.get('checkpointProgress', {}),
+        profile: await store.get('profile', null),
+        performance: await store.get('performanceMetrics', null),
+      };
+
+      if (cancelled) return;
+
+      setXp(localState.xp);
+      setStreak(localState.streak);
+      setLastOpen(localState.lastOpen);
+      setPremiumState(localState.premium);
+      setReviewCards(localState.reviewCards || {});
+      setReviewStats(localState.reviewStats || {});
+      setCheckpointProgress(localState.checkpointProgress || {});
+      if (localState.profile) {
+        setProfile(localState.profile);
+        setProfileStatus('ready');
+      } else {
+        setProfile(null);
+        setProfileStatus('empty');
+      }
       setProfileError(null);
-      const perf = await store.get('performanceMetrics', null);
-      if (perf) {
+      if (localState.performance) {
         setPerformance({
-          rollingAccuracy: perf.rollingAccuracy ?? 0.75,
-          totalReviews: perf.totalReviews ?? 0,
-          successReviews: perf.successReviews ?? 0,
-          consecutiveMisses: perf.consecutiveMisses ?? 0,
-          recommendedFrequency: perf.recommendedFrequency || 'standard',
-          lastReviewQuality: perf.lastReviewQuality,
-          updatedAt: perf.updatedAt,
+          rollingAccuracy: localState.performance.rollingAccuracy ?? 0.75,
+          totalReviews: localState.performance.totalReviews ?? 0,
+          successReviews: localState.performance.successReviews ?? 0,
+          consecutiveMisses: localState.performance.consecutiveMisses ?? 0,
+          recommendedFrequency: localState.performance.recommendedFrequency || 'standard',
+          lastReviewQuality: localState.performance.lastReviewQuality,
+          updatedAt: localState.performance.updatedAt,
         });
       }
-      updateStreak(lo);
+
+      const snapshot = {
+        xp: localState.xp,
+        streak: localState.streak,
+        lastOpen: localState.lastOpen,
+        premium: localState.premium,
+        reviewCards: localState.reviewCards || {},
+        reviewStats: localState.reviewStats || {},
+        checkpointProgress: localState.checkpointProgress || {},
+        performanceMetrics: localState.performance || {},
+        profile: localState.profile || null,
+      };
+      backendClient.seedState(snapshot);
+
+      updateStreak(localState.lastOpen);
+      analytics.track('app_opened', { xp: localState.xp, streak: localState.streak });
+
+      const bootstrap = await backendClient.bootstrap();
+      if (cancelled) return;
+      const nextSession = bootstrap.session || null;
+      setSession(nextSession);
+      const userId = nextSession?.user?.id || null;
+      if (userId) {
+        backendClient.setUser(userId);
+        analytics.identify(userId);
+        setSyncStatus('syncing');
+        const remoteState = await backendClient.getRemoteState();
+        if (cancelled) return;
+        if (remoteState) {
+          const merged = {
+            ...snapshot,
+            ...remoteState,
+          };
+          setXp(merged.xp ?? 0);
+          await store.hydrate('xp', merged.xp ?? 0);
+          setStreak(merged.streak ?? 0);
+          await store.hydrate('streak', merged.streak ?? 0);
+          setLastOpen(merged.lastOpen || null);
+          if (merged.lastOpen) await store.hydrate('lastOpen', merged.lastOpen);
+          setPremiumState(Boolean(merged.premium));
+          await store.hydrate('premium', Boolean(merged.premium));
+          setReviewCards(merged.reviewCards || {});
+          await store.hydrate('reviewCards', merged.reviewCards || {});
+          setReviewStats(merged.reviewStats || {});
+          await store.hydrate('reviewStats', merged.reviewStats || {});
+          setCheckpointProgress(merged.checkpointProgress || {});
+          await store.hydrate('checkpointProgress', merged.checkpointProgress || {});
+          if (merged.profile) {
+            setProfile(merged.profile);
+            await store.hydrate('profile', merged.profile);
+            setProfileStatus('ready');
+          }
+          if (merged.performanceMetrics) {
+            setPerformance({
+              rollingAccuracy: merged.performanceMetrics.rollingAccuracy ?? 0.75,
+              totalReviews: merged.performanceMetrics.totalReviews ?? 0,
+              successReviews: merged.performanceMetrics.successReviews ?? 0,
+              consecutiveMisses: merged.performanceMetrics.consecutiveMisses ?? 0,
+              recommendedFrequency: merged.performanceMetrics.recommendedFrequency || 'standard',
+              lastReviewQuality: merged.performanceMetrics.lastReviewQuality,
+              updatedAt: merged.performanceMetrics.updatedAt,
+            });
+            await store.hydrate('performanceMetrics', merged.performanceMetrics);
+          }
+          backendClient.seedState({ ...merged });
+        } else {
+          backendClient.queueStatePatch(snapshot);
+        }
+        setSyncStatus('idle');
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const updateStreak = async (last) => {
+  const updateStreak = useCallback(async (last) => {
     const today = new Date().toDateString();
-    if (!last) { setStreak(1); await store.set('streak', 1); await store.set('lastOpen', today); return; }
-    if (last === today) return; // same day
+    if (!last) {
+      setStreak(1);
+      await store.set('streak', 1);
+      await store.set('lastOpen', today);
+      setLastOpen(today);
+      analytics.track('streak_reset', { streak: 1 });
+      return;
+    }
+    if (last === today) return;
     const yest = new Date(Date.now() - 86400000).toDateString();
-    if (last === yest) { setStreak(s => { const ns = s + 1; store.set('streak', ns); return ns; }); }
-    else { setStreak(1); await store.set('streak', 1); }
+    if (last === yest) {
+      setStreak((s) => {
+        const ns = s + 1;
+        store.set('streak', ns);
+        analytics.track('streak_incremented', { streak: ns });
+        return ns;
+      });
+    } else {
+      setStreak(1);
+      await store.set('streak', 1);
+      analytics.track('streak_reset', { streak: 1 });
+    }
     await store.set('lastOpen', today);
-  };
+    setLastOpen(today);
+  }, []);
 
-  const awardXp = useCallback(async (amount = 10) => {
-    setXp((x) => { const nx = x + amount; store.set('xp', nx); return nx; });
+  const setPremium = useCallback(async (value) => {
+    setPremiumState(Boolean(value));
+    await store.set('premium', Boolean(value));
+    analytics.track('premium_status_changed', { active: Boolean(value) });
+  }, []);
+
+  const awardXp = useCallback((amount = 10, meta = {}) => {
+    setXp((x) => {
+      const nx = x + amount;
+      store.set('xp', nx);
+      analytics.track('xp_awarded', { amount, total: nx, ...meta });
+      return nx;
+    });
   }, []);
 
   const updateProfile = useCallback(async (updates = {}) => {
@@ -524,6 +673,7 @@ const useAppState = () => {
     const next = { ...base, ...updates, updatedAt: Date.now() };
     setProfile(next);
     await store.set('profile', next);
+    analytics.track('profile_updated', { fields: Object.keys(updates || {}) });
     const result = await syncProfileWithBackend(next);
     if (result.ok) {
       const synced = { ...next, syncedAt: Date.now() };
@@ -541,7 +691,6 @@ const useAppState = () => {
   const addToReview = useCallback(async (cardId, meta = {}) => {
     setReviewCards((prev) => {
       if (prev[cardId]) {
-        // merge metadata only
         const merged = { ...prev[cardId], meta: { ...(prev[cardId].meta || {}), ...meta } };
         const next = { ...prev, [cardId]: merged };
         store.set('reviewCards', next);
@@ -559,6 +708,7 @@ const useAppState = () => {
       };
       const next = { ...prev, [cardId]: entry };
       store.set('reviewCards', next);
+      analytics.track('review_enqueued', { cardId, meta });
       return next;
     });
   }, []);
@@ -585,7 +735,12 @@ const useAppState = () => {
       };
       const nextStats = { ...prev, [today]: nextDay };
       store.set('reviewStats', nextStats);
-      if (quality >= 3) awardXp(5 + quality);
+      if (quality >= 3) awardXp(5 + quality, { context: 'review' });
+      analytics.track('review_quality_recorded', {
+        cardId,
+        quality,
+        passed: quality >= 3,
+      });
       return nextStats;
     });
 
@@ -596,7 +751,7 @@ const useAppState = () => {
     });
 
     return updatedCard;
-  }, [awardXp, profile, performance]);
+  }, [awardXp, performance, profile]);
 
   const updateCheckpointProgress = useCallback((unitId, updater) => {
     setCheckpointProgress((prev) => {
@@ -604,6 +759,7 @@ const useAppState = () => {
       const nextState = typeof updater === 'function' ? updater(current) : updater;
       const next = { ...prev, [unitId]: { ...current, ...nextState, id: unitId } };
       store.set('checkpointProgress', next);
+      analytics.track('checkpoint_updated', { unitId, nextState: next[unitId] });
       return next;
     });
   }, []);
@@ -613,6 +769,7 @@ const useAppState = () => {
       if (prev[unitId]?.unlocked) return prev;
       const next = { ...prev, [unitId]: { ...(prev[unitId] || {}), id: unitId, unlocked: true } };
       store.set('checkpointProgress', next);
+      analytics.track('checkpoint_unlocked', { unitId });
       return next;
     });
   }, []);
@@ -635,6 +792,8 @@ const useAppState = () => {
     profileError,
     updateProfile,
     performance,
+    session,
+    syncStatus,
   };
   return value;
 };
@@ -704,7 +863,7 @@ const TAB_ITEMS = [
 
 // ------------------ Screens ------------------
 const HomeScreen = ({ go }) => {
-  const { xp, streak, profile, performance } = React.useContext(AppContext);
+  const { xp, streak, profile, performance, syncStatus } = React.useContext(AppContext);
   const { units, status } = React.useContext(ContentContext);
   const { typography, layout, spacingStyles, palette } = useDesignSystem();
   const responsive = useResponsiveScreen();
@@ -756,6 +915,9 @@ const HomeScreen = ({ go }) => {
       contentContainerStyle={[layout.screen, responsive.isCompact && layout.screenCompact]}
       accessibilityLabel="Home screen with progress overview"
     >
+      {syncStatus === 'syncing' && (
+        <Text style={[typography.helper, { color: palette.accent }]}>Syncing progress…</Text>
+      )}
       <Text style={typography.display} accessibilityRole="header">
         AmharicFlow
       </Text>
@@ -1395,13 +1557,16 @@ const LessonScreen = ({ route }) => {
       setLessonIndex(nextLesson);
       setIndex(0);
       Alert.alert('Lesson complete', 'Moving to the next lesson.');
+      analytics.track('lesson_progressed', { unitId: unit?.id, lessonId: lesson?.id, nextLesson: filteredLessons[nextLesson]?.id });
     } else {
       Alert.alert('Lesson complete', 'Nice! +30 XP');
+      analytics.track('lesson_completed', { unitId: unit?.id, lessonId: lesson?.id, reward: 30 });
+      awardXp(30, { context: 'lesson_complete', unitId: unit?.id, lessonId: lesson?.id });
     }
   };
 
   const onCorrect = () => {
-    awardXp(10); // reward per correct
+    awardXp(10, { context: 'lesson_item', unitId: unit?.id, lessonId: lesson?.id, itemId: item?.id || index });
     if (item) {
       const reviewMeta = {
         prompt: item.prompt,
@@ -2201,6 +2366,41 @@ const ProfileScreen = () => {
       ? 'Light review cadence'
       : 'Standard review cadence';
   const { spacingStyles, palette } = useDesignSystem();
+  const { status: purchaseStatus, entitlementActive, products, purchasePremium, restorePurchases } = usePurchases();
+
+  useEffect(() => {
+    if (entitlementActive && !premium) {
+      setPremium(true);
+    }
+  }, [entitlementActive, premium, setPremium]);
+
+  const product = products?.[0];
+  const upgradeLabel = product?.price ? `Upgrade – ${product.price}` : 'Upgrade';
+
+  const handlePurchase = async () => {
+    try {
+      analytics.track('purchase_initiated', { productId: product?.productId });
+      await purchasePremium();
+    } catch (error) {
+      Alert.alert('Purchase failed', error.message || 'Unable to start purchase.');
+      analytics.track('purchase_failed_to_start', { message: error.message });
+    }
+  };
+
+  const handleRestore = async () => {
+    try {
+      const restored = await restorePurchases();
+      if (restored) {
+        Alert.alert('Restored', 'Premium subscription restored.');
+        analytics.track('purchase_restored', {});
+      } else {
+        Alert.alert('No purchases', 'No active subscription found to restore.');
+      }
+    } catch (error) {
+      Alert.alert('Restore failed', error.message || 'Unable to restore purchases.');
+      analytics.track('purchase_restore_failed', { message: error.message });
+    }
+  };
 
   return (
     <SafeAreaView style={styles.containerPad}>
@@ -2245,16 +2445,23 @@ const ProfileScreen = () => {
         <View style={styles.card}>
           <Text>Unlock Speaking Coach, Offline lessons, Adaptive review</Text>
           <View style={styles.rowLeft}>
-            <Button title={premium ? 'Premium active' : 'Upgrade – $7.99/mo'} onPress={() => {
-              setPremium(p => { const np = !p; store.set('premium', np); return np; });
-            }} />
+            <Button
+              title={premium ? 'Premium active' : upgradeLabel}
+              onPress={premium ? undefined : handlePurchase}
+              disabled={premium || purchaseStatus === 'purchasing'}
+            />
             <Button
               title="Restore"
               variant='outline'
-              onPress={() => Alert.alert('Restore', 'Hook up RevenueCat / IAP here')}
+              onPress={handleRestore}
               style={spacingStyles.mlSm}
             />
           </View>
+          {purchaseStatus !== 'idle' && (
+            <Text style={[styles.sectionNote, spacingStyles.mtSm]}>
+              Purchase status: {purchaseStatus}
+            </Text>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
