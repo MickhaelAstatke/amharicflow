@@ -2419,8 +2419,8 @@ const ProfileScreen = () => {
   const { status: purchaseStatus, entitlementActive, products, purchasePremium, restorePurchases } = usePurchases();
 
   useEffect(() => {
-    if (entitlementActive && !premium) {
-      setPremium(true);
+    if (premium !== entitlementActive) {
+      setPremium(entitlementActive);
     }
   }, [entitlementActive, premium, setPremium]);
 
