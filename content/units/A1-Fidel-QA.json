@@ -1,0 +1,67 @@
+{
+  "id": "A1-Fidel-QA",
+  "title": "Fidel Basics 5 – ቀ series",
+  "description": "Tackle the ejective ቀ family with listening contrast drills.",
+  "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Meet ቀ-series",
+      "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Fidel-QA:L1:I1",
+          "type": "learn",
+          "prompt": "Listen for the ejective burst in ቀ.",
+          "char": "ቀ",
+          "latin": "ḳä",
+          "meaning": "strong k sound",
+          "distractors": [],
+          "localizations": { "en": "Learn the ejective letter ḳä.", "am": "የቀ ጥቃቅነትን ይስሙ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-QA:L1:I2",
+          "type": "learn",
+          "prompt": "Practice saying ቁ with a tight release.",
+          "char": "ቁ",
+          "latin": "ḳu",
+          "meaning": "koo ejective",
+          "distractors": [],
+          "localizations": { "en": "Practice the syllable ḳu.", "am": "ቁን ይናገሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-QA:L1:I3",
+          "type": "choice",
+          "prompt": "Select the ejective character pronounced ḳä.",
+          "choices": ["ቀ", "ከ", "ገ", "ቈ"],
+          "answer": "ቀ",
+          "distractors": ["ከ", "ገ", "ቈ"],
+          "localizations": { "en": "Choose the fidel letter ḳä.", "am": "የቀ ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-QA:L1:I4",
+          "type": "choice",
+          "prompt": "Which syllable spells ḳo?",
+          "choices": ["ቀ", "ቁ", "ቆ", "ቊ"],
+          "answer": "ቆ",
+          "distractors": ["ቀ", "ቁ", "ቊ"],
+          "localizations": { "en": "Identify the syllable ḳo.", "am": "የቆ ቃልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-QA:L1:I5",
+          "type": "build",
+          "prompt": "Build the word ቅርብ (close).",
+          "target": "ቅርብ",
+          "pieces": ["ቅ", "ር", "ብ", "ቀ"],
+          "distractors": ["ቀ"],
+          "localizations": { "en": "Arrange to spell qerib.", "am": "ቅርብን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

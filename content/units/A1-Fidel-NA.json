@@ -1,0 +1,67 @@
+{
+  "id": "A1-Fidel-NA",
+  "title": "Fidel Basics 6 – ነ series",
+  "description": "Finish the fidel core set with the nasal ነ family and listening contrasts.",
+  "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Meet ነ-series",
+      "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Fidel-NA:L1:I1",
+          "type": "learn",
+          "prompt": "Notice the gentle sound of ነ.",
+          "char": "ነ",
+          "latin": "nä",
+          "meaning": "n as in nest",
+          "distractors": [],
+          "localizations": { "en": "Learn the fidel letter nä.", "am": "የነ ፊደልን ይተኩሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-NA:L1:I2",
+          "type": "learn",
+          "prompt": "Practice saying nu with your tongue touching the roof.",
+          "char": "ኑ",
+          "latin": "nu",
+          "meaning": "noo sound",
+          "distractors": [],
+          "localizations": { "en": "Practice the syllable nu.", "am": "ኑን ይተካሉ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-NA:L1:I3",
+          "type": "choice",
+          "prompt": "Select the character pronounced nä.",
+          "choices": ["ነ", "ኑ", "ኒ", "ና"],
+          "answer": "ነ",
+          "distractors": ["ኑ", "ኒ", "ና"],
+          "localizations": { "en": "Choose the fidel letter nä.", "am": "የnä ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-NA:L1:I4",
+          "type": "choice",
+          "prompt": "Which syllable reads ne?",
+          "choices": ["ኑ", "ኒ", "ኔ", "ኖ"],
+          "answer": "ኔ",
+          "distractors": ["ኑ", "ኒ", "ኖ"],
+          "localizations": { "en": "Identify the syllable ne.", "am": "የne ቃልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-NA:L1:I5",
+          "type": "build",
+          "prompt": "Build the verb ኖረ (to live).",
+          "target": "ኖረ",
+          "pieces": ["ኖ", "ረ", "ነ"],
+          "distractors": ["ነ"],
+          "localizations": { "en": "Assemble the word nore.", "am": "ኖረን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

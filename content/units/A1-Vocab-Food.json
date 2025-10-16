@@ -1,0 +1,57 @@
+{
+  "id": "A1-Vocab-Food",
+  "title": "Vocabulary – Everyday Foods",
+  "description": "Recognize staple Ethiopian foods and market phrases.",
+  "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Market Essentials",
+      "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Vocab-Food:L1:I1",
+          "type": "learn",
+          "prompt": "Learn the word እንጀራ (injera).",
+          "word": "እንጀራ",
+          "latin": "ənjera",
+          "meaning": "sourdough flatbread",
+          "distractors": [],
+          "localizations": { "en": "Learn the staple food injera.", "am": "ዋናውን ምግብ እንጀራን ይወቁ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Vocab-Food:L1:I2",
+          "type": "learn",
+          "prompt": "Learn the word ቡና (coffee).",
+          "word": "ቡና",
+          "latin": "buna",
+          "meaning": "coffee",
+          "distractors": [],
+          "localizations": { "en": "Learn the word buna.", "am": "የቡና ቃልን ይማሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Vocab-Food:L1:I3",
+          "type": "choice",
+          "prompt": "Which word means coffee?",
+          "choices": ["ቡና", "በርበሬ", "እንጀራ", "ዱርሽ"],
+          "answer": "ቡና",
+          "distractors": ["በርበሬ", "እንጀራ", "ዱርሽ"],
+          "localizations": { "en": "Select the word for coffee.", "am": "የቡና ቃልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Vocab-Food:L1:I4",
+          "type": "build",
+          "prompt": "Arrange the phrase ቡና እባክህ (coffee please).",
+          "target": "ቡና እባክህ",
+          "pieces": ["ቡና", "እባክህ", "እንጀራ"],
+          "distractors": ["እንጀራ"],
+          "localizations": { "en": "Build the polite request buna ebakih.", "am": "ቡና እባክህ ይህን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}
