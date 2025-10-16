@@ -16,6 +16,7 @@
           "char": "ቀ",
           "latin": "ḳä",
           "meaning": "strong k sound",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/qa/qa.m4a", "label": "Native speaker — ቀ (ḳä)" },
           "distractors": [],
           "localizations": { "en": "Learn the ejective letter ḳä.", "am": "የቀ ጥቃቅነትን ይስሙ." },
           "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "char": "ቁ",
           "latin": "ḳu",
           "meaning": "koo ejective",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/qa/qu.m4a", "label": "Native speaker — ቁ (ḳu)" },
           "distractors": [],
           "localizations": { "en": "Practice the syllable ḳu.", "am": "ቁን ይናገሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }

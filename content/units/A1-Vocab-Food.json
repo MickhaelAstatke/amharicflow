@@ -16,6 +16,7 @@
           "word": "እንጀራ",
           "latin": "ənjera",
           "meaning": "sourdough flatbread",
+          "audio": { "uri": "https://audio.amharicflow.app/vocab/food/injera.m4a", "label": "Native speaker — እንጀራ" },
           "distractors": [],
           "localizations": { "en": "Learn the staple food injera.", "am": "ዋናውን ምግብ እንጀራን ይወቁ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "word": "ቡና",
           "latin": "buna",
           "meaning": "coffee",
+          "audio": { "uri": "https://audio.amharicflow.app/vocab/food/buna.m4a", "label": "Native speaker — ቡና" },
           "distractors": [],
           "localizations": { "en": "Learn the word buna.", "am": "የቡና ቃልን ይማሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }

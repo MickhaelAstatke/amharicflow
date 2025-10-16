@@ -16,6 +16,7 @@
           "char": "መ",
           "latin": "mä",
           "meaning": "m as in mom",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/ma/ma.m4a", "label": "Native speaker — መ (mä)" },
           "distractors": [],
           "localizations": { "en": "Learn the fidel letter mä.", "am": "የመ ፊደልን ይመልከቱ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "char": "ሙ",
           "latin": "mu",
           "meaning": "moo sound",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/ma/mu.m4a", "label": "Native speaker — ሙ (mu)" },
           "distractors": [],
           "localizations": { "en": "Practice saying mu.", "am": "ሙን ይናገሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }

@@ -16,6 +16,7 @@
           "char": "ሀ",
           "latin": "hä",
           "meaning": "h as in hat",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/ha/ha.m4a", "label": "Native speaker — ሀ (hä)" },
           "distractors": [],
           "localizations": { "en": "Learn the fidel letter hä.", "am": "የሀ ፊደልን ይማሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "char": "ሁ",
           "latin": "hu",
           "meaning": "hoo sound",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/ha/hu.m4a", "label": "Native speaker — ሁ (hu)" },
           "distractors": [],
           "localizations": { "en": "Meet the syllable hu.", "am": "የሁ ድምጽን ይማሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
@@ -38,6 +40,7 @@
           "char": "ሂ",
           "latin": "hi",
           "meaning": "hee sound",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/ha/hi.m4a", "label": "Native speaker — ሂ (hi)" },
           "distractors": [],
           "localizations": { "en": "Learn the letter hi.", "am": "የሂ ፊደልን ይወቁ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }

@@ -16,6 +16,7 @@
           "char": "ነ",
           "latin": "nä",
           "meaning": "n as in nest",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/na/na.m4a", "label": "Native speaker — ነ (nä)" },
           "distractors": [],
           "localizations": { "en": "Learn the fidel letter nä.", "am": "የነ ፊደልን ይተኩሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "char": "ኑ",
           "latin": "nu",
           "meaning": "noo sound",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/na/nu.m4a", "label": "Native speaker — ኑ (nu)" },
           "distractors": [],
           "localizations": { "en": "Practice the syllable nu.", "am": "ኑን ይተካሉ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }

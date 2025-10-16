@@ -16,6 +16,7 @@
           "text": "እኔ በመርካቶ ላይ እግር እዞራለሁ.",
           "latin": "ənä bäMärkato lay əgər əzoralähu.",
           "meaning": "I stroll through the Merkato.",
+          "audio": { "uri": "https://audio.amharicflow.app/stories/merkato-line1.m4a", "label": "Narration — እኔ በመርካቶ ላይ..." },
           "distractors": [],
           "localizations": { "en": "I stroll through the Merkato.", "am": "እኔ በመርካቶ ላይ እግር እዞራለሁ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
@@ -37,6 +38,7 @@
           "text": "ከቤት ብር እያመጣሁ ቡና እገዛለሁ.",
           "latin": "käbēt bər əyamätʼahu buna ǝgəzalähu.",
           "meaning": "I bring money from home to buy coffee.",
+          "audio": { "uri": "https://audio.amharicflow.app/stories/merkato-line2.m4a", "label": "Narration — ከቤት ብር እያመጣሁ..." },
           "distractors": [],
           "localizations": { "en": "I bring money from home to buy coffee.", "am": "ከቤት ብር እያመጣሁ ቡና እገዛለሁ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
