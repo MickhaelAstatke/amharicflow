@@ -1,6 +1,9 @@
 import manifest from './manifest.json';
 
 const loaders = {
+  'units/L0-Alphabet-Intro.json': () => require('./units/L0-Alphabet-Intro.json'),
+  'units/L0-Alphabet-Vowels.json': () => require('./units/L0-Alphabet-Vowels.json'),
+  'units/L0-Alphabet-Blends.json': () => require('./units/L0-Alphabet-Blends.json'),
   'units/A1-Fidel-HA.json': () => require('./units/A1-Fidel-HA.json'),
   'units/A1-Fidel-LA.json': () => require('./units/A1-Fidel-LA.json'),
   'units/A1-Fidel-MA.json': () => require('./units/A1-Fidel-MA.json'),

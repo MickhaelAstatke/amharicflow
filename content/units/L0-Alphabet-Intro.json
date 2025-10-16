@@ -1,0 +1,186 @@
+{
+  "id": "L0-Alphabet-Intro",
+  "title": "Alphabet – Fidel Foundations",
+  "description": "Meet the first fidel characters and connect them to their sounds.",
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "8+",
+    "cefr": "pre-A1",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Meet ሀ Series",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "pre-A1"
+      },
+      "items": [
+        {
+          "id": "L0-Alphabet-Intro:L1:I1",
+          "type": "learn",
+          "prompt": "Learn the fidel ሀ and its sound.",
+          "char": "ሀ",
+          "latin": "hä",
+          "meaning": "sound ha",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/l0/ha.m4a",
+            "label": "Native speaker – ሀ (hä)"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Learn the fidel ሀ.",
+            "am": "የፊደል ሀን እና ድምጹን ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Trace the shape of ሀ in the air and say \"hä\" together!",
+            "adultNotes": "Model the consonant-vowel blend and highlight the open vowel sound."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Intro:L1:I2",
+          "type": "learn",
+          "prompt": "Hear how ሁ sounds.",
+          "char": "ሁ",
+          "latin": "hu",
+          "meaning": "sound hu",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/l0/hu.m4a",
+            "label": "Native speaker – ሁ (hu)"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Listen to the sound of ሁ.",
+            "am": "የፊደል ሁን ያዳምጡ እና ይድገሙ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Cup your ear, listen to ሁ, then repeat the smooth \"hu\" sound.",
+            "adultNotes": "Emphasize the rounded vowel as learners repeat the syllable."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Intro:L1:I3",
+          "type": "choice",
+          "prompt": "Which fidel makes the sound hä?",
+          "choices": [
+            "ሀ",
+            "ሁ",
+            "ሂ",
+            "ሃ"
+          ],
+          "answer": "ሀ",
+          "distractors": [
+            "ሁ",
+            "ሂ",
+            "ሃ"
+          ],
+          "localizations": {
+            "en": "Select the fidel for hä.",
+            "am": "የ\"hä\" ድምጽ የሚሰጥ ፊደል ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the letter that sounds like hä. Picture the starting sound of ሀ!",
+            "adultNotes": "Prompt learners to mouth the syllable softly before picking the matching fidel."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Intro:L1:I4",
+          "type": "build",
+          "prompt": "Arrange the syllable ሀሁ from the pieces.",
+          "target": "ሀሁ",
+          "pieces": [
+            "ሀ",
+            "ሁ",
+            "ሂ"
+          ],
+          "distractors": [
+            "ሂ"
+          ],
+          "localizations": {
+            "en": "Build the pattern hä-hu.",
+            "am": "የሀ ቅርጽ ሀሁን ከቁራጮች ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Drag ሀ then ሁ to hear hä and hu in order!",
+            "adultNotes": "Support sequencing from base to following form to reinforce pattern recognition."
+          }
+        }
+      ],
+      "scaffolding": {
+        "kidCopy": "Clap each time you see a new shape and say the sound together!",
+        "adultNotes": "Guide learners through tracing each fidel and linking it to its consonant-vowel sound."
+      },
+      "recommended": {
+        "age": {
+          "label": "8+",
+          "min": 8
+        },
+        "difficulty": "beginner"
+      }
+    }
+  ],
+  "recommended": {
+    "age": {
+      "label": "8+",
+      "min": 8
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  }
+}
