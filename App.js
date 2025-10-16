@@ -51,23 +51,137 @@ export const store = {
   }
 };
 
-function scheduleCard(card, quality /* 0..5 */) {
-  // default values
-  let I = card.intervalDays ?? 0;
-  let EF = card.easiness ?? 2.5;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-  if (quality < 3) {
-    I = 1;
-  } else {
-    if (I === 0) I = 1;
-    else if (I === 1) I = 6;
-    else I = Math.round(I * EF);
-    EF = Math.max(1.3, EF + (0.1 - (5 - quality) * (0.08 + (5 - quality)*0.02)));
+const QUALITY_SCALE = [
+  { value: 0, label: '0 Again', helper: 'Complete miss' },
+  { value: 1, label: '1 Hard', helper: 'Needed heavy hints' },
+  { value: 2, label: '2 Struggled', helper: 'Almost had it' },
+  { value: 3, label: '3 Good', helper: 'Correct with effort' },
+  { value: 4, label: '4 Great', helper: 'Solid recall' },
+  { value: 5, label: '5 Easy', helper: 'Instant recall' },
+];
+
+const formatRelative = (ms) => {
+  if (!Number.isFinite(ms)) return 'soon';
+  const abs = Math.max(0, ms);
+  const minutes = Math.round(abs / 60000);
+  if (minutes < 1) return 'moments';
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remMinutes = minutes % 60;
+  if (hours < 24) {
+    return remMinutes ? `${hours}h ${remMinutes}m` : `${hours}h`;
   }
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours ? `${days}d ${remHours}h` : `${days}d`;
+};
+
+const shuffleArray = (array = []) => {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+const generateUnitQuestions = (unit) => {
+  if (!unit) return [];
+  const questions = [];
+
+  const pushQuestion = (q) => {
+    if (!q || !q.id || !Array.isArray(q.choices) || q.choices.length < 2) return;
+    const uniqueChoices = Array.from(new Set(q.choices));
+    if (!uniqueChoices.includes(q.answer)) uniqueChoices.unshift(q.answer);
+    const distractors = uniqueChoices.filter((choice) => choice !== q.answer);
+    const picked = [q.answer, ...distractors.slice(0, 3)];
+    const shuffled = shuffleArray(picked);
+    const withAnswer = shuffled.includes(q.answer) ? shuffled : [q.answer, ...shuffled.slice(1)];
+    questions.push({
+      ...q,
+      choices: withAnswer,
+    });
+  };
+
+  (unit.lessons || []).forEach((lesson) => {
+    (lesson.items || []).forEach((item, index) => {
+      if (item.type === 'choice' && item.answer && Array.isArray(item.choices)) {
+        pushQuestion({
+          id: item.id || `${lesson.id}:choice:${index}`,
+          prompt: item.prompt || 'Choose the best answer.',
+          answer: item.answer,
+          choices: item.choices,
+          helper: item.explanation || item.meaning || '',
+        });
+        return;
+      }
+
+      if (item.type === 'learn' && item.word && item.meaning) {
+        const options = [item.word, ...(item.distractors || [])];
+        if (options.length >= 2) {
+          pushQuestion({
+            id: `${item.id || item.word}-meaning`,
+            prompt: `Which Amharic word matches “${item.meaning}”?`,
+            answer: item.word,
+            choices: options,
+            helper: item.prompt,
+          });
+        }
+      }
+    });
+  });
+
+  return questions.slice(0, 15);
+};
+
+function scheduleCard(card = {}, quality /* 0..5 */) {
+  const now = Date.now();
+  const safeQuality = Math.max(0, Math.min(5, Math.round(quality ?? 0)));
+
+  const baseEasiness = card.easiness ?? 2.5;
+  const baseInterval = card.intervalDays ?? 0;
+  const baseReps = card.repetitions ?? 0;
+  const previousHistory = Array.isArray(card.history) ? card.history : [];
+
+  const nextEasiness = Math.max(
+    1.3,
+    baseEasiness + (0.1 - (5 - safeQuality) * (0.08 + (5 - safeQuality) * 0.02))
+  );
+
+  let nextInterval;
+  let nextRepetitions = baseReps;
+
+  if (safeQuality < 3) {
+    // failed answers come back quickly with smaller lapses the lower the score
+    const quickRetry = safeQuality === 2 ? 0.5 : safeQuality === 1 ? 0.25 : 0.0833; // 12h, 6h, 2h
+    nextInterval = quickRetry;
+    nextRepetitions = 0;
+  } else {
+    if (baseReps <= 0) {
+      nextInterval = 1;
+    } else if (baseReps === 1) {
+      nextInterval = 6;
+    } else {
+      nextInterval = Math.max(1, Math.round(baseInterval * nextEasiness * 10) / 10);
+    }
+    nextRepetitions = baseReps + 1;
+  }
+
+  const dueAt = now + nextInterval * DAY_MS;
+  const history = [...previousHistory, { quality: safeQuality, reviewedAt: now, dueAt }];
+  const trimmedHistory = history.slice(-50);
+
   return {
-    intervalDays: I,
-    easiness: EF,
-    dueAt: Date.now() + I * 24 * 3600 * 1000
+    ...card,
+    intervalDays: nextInterval,
+    easiness: nextEasiness,
+    repetitions: nextRepetitions,
+    dueAt,
+    lastQuality: safeQuality,
+    updatedAt: now,
+    history: trimmedHistory,
   };
 }
 
@@ -133,7 +247,9 @@ const useAppState = () => {
   const [streak, setStreak] = useState(0);
   const [lastOpen, setLastOpen] = useState(null);
   const [premium, setPremium] = useState(false); // Toggle to test paywall
-  const [reviewQueue, setReviewQueue] = useState([]); // [{id, dueAt, interval}]
+  const [reviewCards, setReviewCards] = useState({}); // {cardId: {...schedule}}
+  const [reviewStats, setReviewStats] = useState({}); // {date: {reviews, passes, fails}}
+  const [checkpointProgress, setCheckpointProgress] = useState({});
 
   useEffect(() => {
     (async () => {
@@ -141,7 +257,9 @@ const useAppState = () => {
       const st = await store.get('streak', 0); setStreak(st);
       const lo = await store.get('lastOpen', null); setLastOpen(lo);
       const pr = await store.get('premium', false); setPremium(pr);
-      const rq = await store.get('reviewQueue', []); setReviewQueue(rq);
+      const rc = await store.get('reviewCards', {}); setReviewCards(rc || {});
+      const rs = await store.get('reviewStats', {}); setReviewStats(rs || {});
+      const cp = await store.get('checkpointProgress', {}); setCheckpointProgress(cp || {});
       updateStreak(lo);
     })();
   }, []);
@@ -156,17 +274,96 @@ const useAppState = () => {
     await store.set('lastOpen', today);
   };
 
-  const awardXp = async (amount = 10) => {
-    setXp(x => { const nx = x + amount; store.set('xp', nx); return nx; });
-  };
+  const awardXp = useCallback(async (amount = 10) => {
+    setXp((x) => { const nx = x + amount; store.set('xp', nx); return nx; });
+  }, []);
 
-  const addToReview = async (cardId) => {
-    // Simple SM-2-ish: start at 1d; but first add after 6h
-    const dueAt = Date.now() + 6 * 3600 * 1000;
-    setReviewQueue(q => { const nq = [...q, { id: cardId, dueAt, interval: 0.25 }]; store.set('reviewQueue', nq); return nq; });
-  };
+  const addToReview = useCallback(async (cardId, meta = {}) => {
+    setReviewCards((prev) => {
+      if (prev[cardId]) {
+        // merge metadata only
+        const merged = { ...prev[cardId], meta: { ...(prev[cardId].meta || {}), ...meta } };
+        const next = { ...prev, [cardId]: merged };
+        store.set('reviewCards', next);
+        return next;
+      }
+      const now = Date.now();
+      const entry = {
+        id: cardId,
+        easiness: 2.5,
+        intervalDays: 0,
+        repetitions: 0,
+        dueAt: now,
+        history: [],
+        meta,
+      };
+      const next = { ...prev, [cardId]: entry };
+      store.set('reviewCards', next);
+      return next;
+    });
+  }, []);
 
-  const value = { xp, streak, premium, setPremium, awardXp, reviewQueue, setReviewQueue, addToReview };
+  const recordReviewQuality = useCallback((cardId, quality) => {
+    let updatedCard = null;
+    setReviewCards((prev) => {
+      const card = prev[cardId] || { id: cardId };
+      updatedCard = scheduleCard(card, quality);
+      const next = { ...prev, [cardId]: updatedCard };
+      store.set('reviewCards', next);
+      return next;
+    });
+
+    setReviewStats((prev) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const base = prev[today] || { reviews: 0, passes: 0, fails: 0 };
+      const passed = quality >= 3;
+      const nextDay = {
+        reviews: base.reviews + 1,
+        passes: base.passes + (passed ? 1 : 0),
+        fails: base.fails + (passed ? 0 : 1),
+      };
+      const nextStats = { ...prev, [today]: nextDay };
+      store.set('reviewStats', nextStats);
+      if (quality >= 3) awardXp(5 + quality);
+      return nextStats;
+    });
+
+    return updatedCard;
+  }, [awardXp]);
+
+  const updateCheckpointProgress = useCallback((unitId, updater) => {
+    setCheckpointProgress((prev) => {
+      const current = prev[unitId] || { unlocked: false, mastered: false };
+      const nextState = typeof updater === 'function' ? updater(current) : updater;
+      const next = { ...prev, [unitId]: { ...current, ...nextState, id: unitId } };
+      store.set('checkpointProgress', next);
+      return next;
+    });
+  }, []);
+
+  const ensureUnlocked = useCallback((unitId) => {
+    setCheckpointProgress((prev) => {
+      if (prev[unitId]?.unlocked) return prev;
+      const next = { ...prev, [unitId]: { ...(prev[unitId] || {}), id: unitId, unlocked: true } };
+      store.set('checkpointProgress', next);
+      return next;
+    });
+  }, []);
+
+  const value = {
+    xp,
+    streak,
+    premium,
+    setPremium,
+    awardXp,
+    reviewCards,
+    addToReview,
+    recordReviewQuality,
+    reviewStats,
+    checkpointProgress,
+    updateCheckpointProgress,
+    ensureUnlocked,
+  };
   return value;
 };
 
@@ -224,7 +421,7 @@ const Stat = ({ label, value }) => (
 );
 
 // ------------------ Simple Tab Navigator (no deps) ------------------
-const TABS = ['Home','Learn','Lesson','Review','Speak','Profile','Tests'];
+const TABS = ['Home','Learn','Checkpoints','Lesson','Review','Speak','Profile','Tests'];
 
 const TabBar = ({ current, onChange }) => (
   <View style={styles.tabBar}>
@@ -277,11 +474,250 @@ const HomeScreen = ({ go }) => {
   );
 };
 
+const CheckpointsScreen = () => {
+  const { units, status } = React.useContext(ContentContext);
+  const { checkpointProgress, updateCheckpointProgress, ensureUnlocked, awardXp, streak } = React.useContext(AppContext);
+  const [activeUnitId, setActiveUnitId] = useState(null);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [selectedChoice, setSelectedChoice] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [summary, setSummary] = useState(null);
+  const correctRef = useRef(0);
+
+  useEffect(() => {
+    if (units.length) ensureUnlocked(units[0].id);
+  }, [units, ensureUnlocked]);
+
+  const activeUnit = useMemo(() => units.find((u) => u.id === activeUnitId) || null, [units, activeUnitId]);
+  const questions = useMemo(() => generateUnitQuestions(activeUnit), [activeUnit]);
+  const currentQuestion = questions[questionIndex];
+  const masteryThreshold = 80;
+
+  const startQuiz = (unit) => {
+    const generated = generateUnitQuestions(unit);
+    if (!generated.length) {
+      setSummary({
+        unitId: unit.id,
+        title: unit.title,
+        percent: 0,
+        passed: false,
+        correct: 0,
+        total: 0,
+        message: 'This checkpoint needs more interactive practice. Finish the lessons to unlock questions.',
+      });
+      return;
+    }
+    setActiveUnitId(unit.id);
+    setQuestionIndex(0);
+    setCorrectCount(0);
+    correctRef.current = 0;
+    setSelectedChoice(null);
+    setFeedback(null);
+    setSummary(null);
+  };
+
+  const handleSelect = (choice) => {
+    if (!currentQuestion || selectedChoice) return;
+    const isCorrect = choice === currentQuestion.answer;
+    setSelectedChoice(choice);
+    setCorrectCount((count) => {
+      const next = count + (isCorrect ? 1 : 0);
+      correctRef.current = next;
+      return next;
+    });
+    setFeedback(isCorrect ? 'Correct! Your mastery is climbing.' : `Almost! Correct answer: ${currentQuestion.answer}`);
+  };
+
+  const concludeQuiz = (unit, total) => {
+    const percent = total ? Math.round((correctRef.current / total) * 100) : 0;
+    const passed = percent >= masteryThreshold && total > 0;
+    updateCheckpointProgress(unit.id, (current) => ({
+      ...current,
+      unlocked: true,
+      mastered: passed ? true : current.mastered,
+      lastScore: percent,
+      lastAttemptAt: Date.now(),
+      total,
+    }));
+    const streakBoost = Math.min(30, streak * 2);
+    if (passed) {
+      const xpReward = Math.round(80 * (1 + streakBoost / 100));
+      awardXp(xpReward);
+      const unitIndex = units.findIndex((u) => u.id === unit.id);
+      const nextUnit = units[unitIndex + 1];
+      if (nextUnit) ensureUnlocked(nextUnit.id);
+    }
+    const xpSummary = passed ? Math.round(80 * (1 + streakBoost / 100)) : 0;
+    setSummary({
+      unitId: unit.id,
+      title: unit.title,
+      percent,
+      passed,
+      correct: correctRef.current,
+      total,
+      message: passed
+        ? `Mastery unlocked! +${xpSummary} XP with streak boost +${streakBoost}%`
+        : 'Review the lessons and try again to unlock the next unit.',
+    });
+    setActiveUnitId(null);
+    setQuestionIndex(0);
+    setSelectedChoice(null);
+    setFeedback(null);
+    setCorrectCount(0);
+    correctRef.current = 0;
+  };
+
+  const handleNext = () => {
+    if (!activeUnit || !currentQuestion) return;
+    const total = questions.length;
+    const isLast = questionIndex >= total - 1;
+    if (isLast) {
+      concludeQuiz(activeUnit, total);
+      return;
+    }
+    setQuestionIndex((idx) => idx + 1);
+    setSelectedChoice(null);
+    setFeedback(null);
+  };
+
+  const cancelQuiz = () => {
+    setActiveUnitId(null);
+    setSelectedChoice(null);
+    setFeedback(null);
+    setCorrectCount(0);
+    correctRef.current = 0;
+  };
+
+  return (
+    <SafeAreaView style={styles.containerPad}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <Text style={styles.h2}>Checkpoints & Quizzes</Text>
+        <Text style={styles.sub}>Pass mastery quizzes to unlock new units.</Text>
+
+        {summary && (
+          <View
+            style={[
+              styles.card,
+              {
+                marginTop: 16,
+                borderColor: summary.passed ? '#34d399' : '#fbbf24',
+                backgroundColor: summary.passed ? '#ecfdf5' : '#fffbeb',
+              },
+            ]}
+          >
+            <Text style={{ fontWeight: '700' }}>{summary.title}</Text>
+            <Text style={{ marginTop: 4, color: '#111827' }}>
+              Score {summary.percent}% ({summary.correct}/{summary.total || 0})
+            </Text>
+            <Text style={{ marginTop: 4, color: '#4b5563' }}>{summary.message}</Text>
+          </View>
+        )}
+
+        {status !== 'ready' && (
+          <Text style={{ color: '#6b7280', marginTop: 12 }}>Loading checkpoints…</Text>
+        )}
+
+        {status === 'ready' && !activeUnit && (
+          <View style={{ marginTop: 16 }}>
+            {units.map((unit) => {
+              const progress = checkpointProgress[unit.id] || {};
+              const unlocked = !!progress.unlocked;
+              const mastered = !!progress.mastered;
+              const lastScore = progress.lastScore;
+              const statusLabel = mastered
+                ? 'Mastered'
+                : unlocked
+                  ? lastScore != null
+                    ? `Unlocked · Last score ${lastScore}%`
+                    : 'Unlocked'
+                  : 'Locked · Clear prior checkpoint';
+              return (
+                <View key={unit.id} style={styles.card}>
+                  <Text style={styles.cardTitle}>{unit.title}</Text>
+                  <Text style={{ color: '#6b7280', marginBottom: 8 }}>{unit.description}</Text>
+                  <Text style={{ color: mastered ? '#047857' : unlocked ? '#2563eb' : '#b91c1c' }}>{statusLabel}</Text>
+                  <Button
+                    title={unlocked ? (mastered ? 'Retake checkpoint' : 'Start checkpoint') : 'Locked'}
+                    locked={!unlocked}
+                    onPress={() => startQuiz(unit)}
+                    style={{ marginTop: 12 }}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {activeUnit && currentQuestion && (
+          <View style={[styles.card, { marginTop: 16 }]}> 
+            <Text style={styles.cardTitle}>
+              {activeUnit.title} · Question {questionIndex + 1} / {questions.length}
+            </Text>
+            <Text style={{ fontSize: 18 }}>{currentQuestion.prompt}</Text>
+            {currentQuestion.helper && (
+              <Text style={{ color: '#6b7280', marginTop: 4 }}>{currentQuestion.helper}</Text>
+            )}
+
+            <View style={{ marginTop: 12 }}>
+              {currentQuestion.choices.map((choice, idx) => {
+                const isSelected = selectedChoice === choice;
+                const isCorrect = selectedChoice != null && choice === currentQuestion.answer;
+                const isWrong = isSelected && !isCorrect;
+                return (
+                  <TouchableOpacity
+                    key={idx}
+                    onPress={() => handleSelect(choice)}
+                    disabled={selectedChoice != null}
+                    style={[
+                      styles.quizOption,
+                      isCorrect && styles.quizOptionCorrect,
+                      isWrong && styles.quizOptionWrong,
+                    ]}
+                  >
+                    <Text style={styles.quizOptionText}>{choice}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {feedback && (
+              <Text style={{ marginTop: 8, color: '#2563eb' }}>{feedback}</Text>
+            )}
+
+            {selectedChoice && (
+              <Button
+                title={questionIndex === questions.length - 1 ? 'Finish checkpoint' : 'Next question'}
+                onPress={handleNext}
+                style={{ marginTop: 12 }}
+              />
+            )}
+
+            <Button
+              title="Quit checkpoint"
+              variant="outline"
+              onPress={cancelQuiz}
+              style={{ marginTop: 8 }}
+            />
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
 const LearnScreen = ({ go }) => {
   const { units, status } = React.useContext(ContentContext);
+  const { checkpointProgress, ensureUnlocked } = React.useContext(AppContext);
   const [page, setPage] = useState(0);
   const unitsPerPage = 3;
   useEffect(() => { setPage(0); }, [units.length]);
+
+  useEffect(() => {
+    if (units.length) {
+      ensureUnlocked(units[0].id);
+    }
+  }, [units, ensureUnlocked]);
 
   const totalPages = Math.max(1, Math.ceil((units.length || 1) / unitsPerPage));
   const start = page * unitsPerPage;
@@ -296,21 +732,32 @@ const LearnScreen = ({ go }) => {
           <FlatList
             data={visibleUnits}
             keyExtractor={(u) => u.id}
-            renderItem={({ item }) => (
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>{item.title}</Text>
-                <Text style={{ color: '#666', marginBottom: 8 }}>{item.description}</Text>
-                <Text style={{ color: '#888', marginBottom: 8 }}>
-                  {item.metadata?.cefr || '—'} · {item.metadata?.difficulty || '—'} · ages {item.metadata?.ageRange || '—'}
-                </Text>
-                {item.lessons.map((lesson) => (
-                  <View key={lesson.id} style={styles.lessonRow}>
-                    <Text style={{ flex: 1 }}>{lesson.title}</Text>
-                    <Button title="Start" onPress={() => go('Lesson', { unitId: item.id, lessonId: lesson.id })} />
-                  </View>
-                ))}
-              </View>
-            )}
+            renderItem={({ item }) => {
+              const progress = checkpointProgress[item.id] || {};
+              const unlocked = !!progress.unlocked;
+              const mastered = progress.mastered;
+              const statusLabel = mastered ? 'Mastered' : unlocked ? 'Unlocked' : 'Locked – pass checkpoint';
+              return (
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>{item.title}</Text>
+                  <Text style={{ color: '#666', marginBottom: 8 }}>{item.description}</Text>
+                  <Text style={{ color: '#888', marginBottom: 4 }}>
+                    {item.metadata?.cefr || '—'} · {item.metadata?.difficulty || '—'} · ages {item.metadata?.ageRange || '—'}
+                  </Text>
+                  <Text style={{ color: unlocked ? '#047857' : '#b91c1c', marginBottom: 8 }}>{statusLabel}</Text>
+                  {item.lessons.map((lesson) => (
+                    <View key={lesson.id} style={styles.lessonRow}>
+                      <Text style={{ flex: 1 }}>{lesson.title}</Text>
+                      <Button
+                        title={unlocked ? 'Start' : 'Locked'}
+                        onPress={() => go('Lesson', { unitId: item.id, lessonId: lesson.id })}
+                        locked={!unlocked}
+                      />
+                    </View>
+                  ))}
+                </View>
+              );
+            }}
           />
           <View style={[styles.rowBetween, { marginTop: 16 }]}>
             <Button
@@ -488,7 +935,14 @@ const LessonScreen = ({ route }) => {
   const onCorrect = () => {
     awardXp(10); // reward per correct
     if (item.type === 'choice') {
-      addToReview(`${unit.id}:${lesson.id}:${index}`);
+      addToReview(item.id || `${unit.id}:${lesson.id}:${index}`, {
+        prompt: item.prompt,
+        answer: item.answer,
+        unitId: unit.id,
+        lessonId: lesson.id,
+        type: item.type,
+        choices: item.choices,
+      });
     }
     next();
   };
@@ -674,23 +1128,152 @@ const LessonScreen = ({ route }) => {
 
 
 const ReviewScreen = () => {
-  const { reviewQueue, setReviewQueue, awardXp } = React.useContext(AppContext);
-  const due = useMemo(() => reviewQueue.filter(c => c.dueAt <= Date.now()), [reviewQueue]);
+  const { reviewCards, recordReviewQuality, reviewStats, streak } = React.useContext(AppContext);
+  const { units } = React.useContext(ContentContext);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [lastResult, setLastResult] = useState(null);
 
-  const doOne = () => {
-    if (!due.length) { Alert.alert('No cards due', 'Great job!'); return; }
-    // pretend answered correct and reschedule further into the future
-    const [card] = due;
-    const updated = scheduleCard(card, 4); // assume “Good”
-    const newQ = reviewQueue.map(c => c.id === card.id ? { ...c, ...updated } : c);
-    setReviewQueue(newQ); store.set('reviewQueue', newQ); awardXp(5);
+  const now = Date.now();
+  const cards = useMemo(() => {
+    return Object.values(reviewCards || {}).sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+  }, [reviewCards]);
+
+  const dueCards = useMemo(() => cards.filter((c) => (c.dueAt || 0) <= now), [cards, now]);
+  const activeCard = dueCards[0] || null;
+
+  const itemIndex = useMemo(() => {
+    const index = new Map();
+    (units || []).forEach((unit) => {
+      (unit.lessons || []).forEach((lesson) => {
+        (lesson.items || []).forEach((item, idx) => {
+          const key = item.id || `${unit.id}:${lesson.id}:${idx}`;
+          index.set(key, { unit, lesson, item });
+        });
+      });
+    });
+    return index;
+  }, [units]);
+
+  const resolvedContent = activeCard ? itemIndex.get(activeCard.id) : null;
+  const activeItem = resolvedContent?.item;
+
+  const prompt = activeCard?.meta?.prompt
+    || activeItem?.prompt
+    || activeItem?.question
+    || activeItem?.word
+    || 'Review prompt';
+
+  const answer = activeCard?.meta?.answer
+    || activeItem?.answer
+    || activeItem?.target
+    || activeItem?.word
+    || activeItem?.meaning
+    || '';
+
+  const choices = activeCard?.meta?.choices || activeItem?.choices;
+
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayStats = reviewStats[todayKey] || { reviews: 0, passes: 0, fails: 0 };
+  const nextCard = cards.find((c) => (c.dueAt || 0) > now);
+  const reminderText = nextCard ? formatRelative(nextCard.dueAt - now) : null;
+  const streakBoost = Math.min(30, streak * 2);
+
+  const handleReveal = () => setShowAnswer(true);
+
+  const handleQuality = (value) => {
+    if (!activeCard) {
+      Alert.alert('No cards due', 'All reviews are caught up.');
+      return;
+    }
+    const updated = recordReviewQuality(activeCard.id, value);
+    const delay = updated ? updated.dueAt - Date.now() : 0;
+    const message = value < 3
+      ? `We scheduled a quick retry in ${formatRelative(delay)}.`
+      : `Next review in ${formatRelative(delay)}.`;
+    setLastResult({
+      id: activeCard.id,
+      quality: value,
+      message,
+    });
+    setShowAnswer(false);
   };
 
   return (
     <SafeAreaView style={styles.containerPad}>
-      <Text style={styles.h2}>Smart Review</Text>
-      <Text style={styles.sub}>Due now: {due.length}</Text>
-      <Button title="Do 1 card" onPress={doOne} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <Text style={styles.h2}>Smart Review</Text>
+        <Text style={styles.sub}>
+          Due now: {dueCards.length} · Scheduled later: {cards.length - dueCards.length}
+        </Text>
+        <Text style={{ marginTop: 8, color: '#4b5563' }}>
+          Today: {todayStats.reviews} reviews ({todayStats.passes} passes · {todayStats.fails} retries)
+        </Text>
+        <Text style={{ marginTop: 4, color: '#2563eb' }}>
+          {streak > 0 ? `Streak ${streak} day${streak === 1 ? '' : 's'} · XP boost +${streakBoost}%` : 'Build a streak to boost XP'}
+        </Text>
+        {reminderText && (
+          <Text style={{ marginTop: 4, color: '#047857' }}>
+            Next reminder in {reminderText}
+          </Text>
+        )}
+        {lastResult && (
+          <View style={[styles.card, { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0' }]}>
+            <Text style={{ fontWeight: '700', color: '#14532d' }}>
+              Logged quality {lastResult.quality}
+            </Text>
+            <Text style={{ color: '#166534', marginTop: 4 }}>{lastResult.message}</Text>
+          </View>
+        )}
+
+        {!activeCard && (
+          <View style={[styles.card, { marginTop: 16 }]}>
+            <Text style={{ fontWeight: '600' }}>You're all caught up!</Text>
+            <Text style={{ color: '#4b5563', marginTop: 4 }}>
+              Check back later for new reviews or unlock more lessons to queue fresh cards.
+            </Text>
+          </View>
+        )}
+
+        {activeCard && (
+          <View style={[styles.card, { marginTop: 16 }]}> 
+            <Text style={styles.cardTitle}>Prompt</Text>
+            <Text style={{ fontSize: 18 }}>{prompt}</Text>
+            {choices && (
+              <View style={{ marginTop: 12 }}>
+                <Text style={{ color: '#6b7280', marginBottom: 4 }}>Choices</Text>
+                {choices.map((choice, idx) => (
+                  <Text key={idx} style={{ paddingVertical: 2, color: '#111827' }}>• {choice}</Text>
+                ))}
+              </View>
+            )}
+            {showAnswer ? (
+              <View style={{ marginTop: 12 }}>
+                <Text style={{ color: '#16a34a', fontWeight: '600' }}>Answer</Text>
+                <Text style={{ marginTop: 4, fontSize: 18 }}>{answer || 'Reflect on your answer.'}</Text>
+              </View>
+            ) : (
+              <Button title="Reveal answer" onPress={handleReveal} style={{ marginTop: 12 }} />
+            )}
+
+            <Text style={{ marginTop: 16, color: '#6b7280' }}>How well did you recall it?</Text>
+            <View style={styles.ratingRow}>
+              {QUALITY_SCALE.map((opt) => {
+                const isActive = opt.value === activeCard.lastQuality;
+                return (
+                  <TouchableOpacity
+                    key={opt.value}
+                    onPress={() => handleQuality(opt.value)}
+                    style={[styles.ratingChip, isActive && styles.ratingChipActive]}
+                  >
+                    <Text style={[styles.ratingChipText, isActive && styles.ratingChipTextActive]}>{opt.label}</Text>
+                    <Text style={{ fontSize: 10, color: isActive ? '#e0f2f1' : '#6b7280' }}>{opt.helper}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -1053,6 +1636,7 @@ export default function App() {
           <TabBar current={tab} onChange={setTab} />
           {tab === 'Home' && <HomeScreen go={go} />}
           {tab === 'Learn' && <LearnScreen go={go} />}
+          {tab === 'Checkpoints' && <CheckpointsScreen />}
           {tab === 'Lesson' && <LessonScreen route={route} />}
           {tab === 'Review' && <ReviewScreen />}
           {tab === 'Speak' && <SpeakScreen />}
@@ -1103,6 +1687,17 @@ const styles = StyleSheet.create({
   stat: { borderWidth:1, borderColor:'#eee', padding:12, borderRadius:12, minWidth:90, alignItems:'center' },
   statLabel: { fontSize:12, color:'#666' },
   statValue: { fontSize:18, fontWeight:'700' },
+
+  ratingRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
+  ratingChip: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12, marginRight: 8, marginBottom: 8, backgroundColor: '#fff' },
+  ratingChipActive: { backgroundColor: '#111827', borderColor: '#111827' },
+  ratingChipText: { fontWeight: '600', color: '#111827' },
+  ratingChipTextActive: { color: '#f9fafb' },
+
+  quizOption: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 12, padding: 12, marginBottom: 8, backgroundColor: '#fff' },
+  quizOptionCorrect: { borderColor: '#34d399', backgroundColor: '#ecfdf5' },
+  quizOptionWrong: { borderColor: '#f87171', backgroundColor: '#fef2f2' },
+  quizOptionText: { fontSize: 16, color: '#111827' },
 
   tabBar: { flexDirection:'row', borderBottomWidth:1, borderColor:'#eee' },
   tabBtn: { flex:1, paddingVertical:10, alignItems:'center' },
