@@ -3,6 +3,19 @@ import { View, Text, TouchableOpacity, FlatList, StyleSheet, SafeAreaView, Alert
 import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system';
 import { contentManifest, loadContent } from './content';
+import {
+  Chip,
+  colors,
+  DSButton,
+  DSCard,
+  DSTabBar,
+  StatBlock,
+  TileButton,
+  radii,
+  spacing,
+  useDesignSystem,
+  useResponsiveScreen,
+} from './designSystem';
 
 // Pure helper for tests and UI: check if picked pieces form target (exact order)
 export function isExactBuild(target, pickedArray) {
@@ -653,49 +666,49 @@ const useContentState = () => {
 };
 
 // ------------------ UI atoms ------------------
-const Tile = ({ children, onPress, locked }) => (
-  <TouchableOpacity disabled={locked} onPress={onPress} style={[styles.tile, locked && { opacity: 0.5 }]}>
-    <Text style={styles.tileText}>{children}</Text>
-  </TouchableOpacity>
+const Tile = ({ children, onPress, locked, accessibilityLabel }) => (
+  <TileButton onPress={onPress} disabled={locked} accessibilityLabel={accessibilityLabel}>
+    {children}
+  </TileButton>
 );
 
-const Button = ({ title, onPress, variant = 'solid', style, locked, disabled }) => {
-  const isDisabled = locked || disabled;
+const Button = ({ title, onPress, variant = 'solid', style, locked, disabled, accessibilityLabel, children }) => {
+  const mappedVariant = variant === 'solid' ? 'primary' : variant;
   return (
-    <TouchableOpacity
-      onPress={isDisabled ? undefined : onPress}
-      disabled={isDisabled}
-      style={[styles.btn, variant === 'outline' && styles.btnOutline, isDisabled && { opacity: 0.5 }, style]}
+    <DSButton
+      title={title}
+      onPress={onPress}
+      variant={mappedVariant}
+      style={style}
+      disabled={locked || disabled}
+      accessibilityLabel={accessibilityLabel}
     >
-      <Text style={[styles.btnText, variant==='outline' && { color: '#111' }]}>{title}</Text>
-    </TouchableOpacity>
+      {children}
+    </DSButton>
   );
 };
 
-const Stat = ({ label, value }) => (
-  <View style={styles.stat}>
-    <Text style={styles.statLabel}>{label}</Text>
-    <Text style={styles.statValue}>{value}</Text>
-  </View>
-);
+const Stat = ({ label, value }) => <StatBlock label={label} value={value} />;
 
 // ------------------ Simple Tab Navigator (no deps) ------------------
-const TABS = ['Home','Learn','Checkpoints','Lesson','Review','Speak','Profile','Tests'];
-
-const TabBar = ({ current, onChange }) => (
-  <View style={styles.tabBar}>
-    {TABS.map((t) => (
-      <TouchableOpacity key={t} onPress={() => onChange(t)} style={[styles.tabBtn, current===t && styles.tabBtnActive]}>
-        <Text style={[styles.tabText, current===t && styles.tabTextActive]}>{t}</Text>
-      </TouchableOpacity>
-    ))}
-  </View>
-);
+const TAB_ITEMS = [
+  { key: 'Home', label: 'Home', accessibilityLabel: 'Home – journey overview', helper: 'Path' },
+  { key: 'Learn', label: 'Learn', accessibilityLabel: 'Learn – lessons and stories', helper: 'Lessons' },
+  { key: 'Checkpoints', label: 'Checkpoints', accessibilityLabel: 'Checkpoints – mastery quizzes', helper: 'Quiz' },
+  { key: 'Lesson', label: 'Lesson', accessibilityLabel: 'Current lesson detail', helper: 'Focus' },
+  { key: 'Review', label: 'Review', accessibilityLabel: 'Review – spaced practice cards', helper: 'Practice' },
+  { key: 'Speak', label: 'Speak', accessibilityLabel: 'Speak – pronunciation coach', helper: 'Voice' },
+  { key: 'Profile', label: 'Profile', accessibilityLabel: 'Profile and preferences', helper: 'You' },
+  { key: 'Tests', label: 'Tests', accessibilityLabel: 'Developer tests and diagnostics', helper: 'Dev' },
+];
 
 // ------------------ Screens ------------------
 const HomeScreen = ({ go }) => {
   const { xp, streak, profile, performance } = React.useContext(AppContext);
   const { units, status } = React.useContext(ContentContext);
+  const { typography, layout, spacingStyles, palette } = useDesignSystem();
+  const responsive = useResponsiveScreen();
+
   const filteredUnits = useMemo(() => {
     if (status !== 'ready') return units;
     const matched = filterUnitsForProfile(units, profile);
@@ -716,49 +729,116 @@ const HomeScreen = ({ go }) => {
   const continueRoute = activeUnit && activeLesson
     ? { unitId: activeUnit.id, lessonId: activeLesson.id }
     : null;
+
+  const statItems = useMemo(
+    () => [
+      { label: 'XP', value: xp },
+      { label: 'Streak', value: `${streak} days` },
+      { label: 'Level', value: 'A1' },
+    ],
+    [xp, streak]
+  );
+
+  const achievementChips = useMemo(() => {
+    const chips = [];
+    if (streak >= 3) chips.push(`🔥 ${streak}-day streak`);
+    if (xp >= 100) chips.push(`🎯 ${xp} XP earned`);
+    if (previewItems.length) {
+      const first = previewItems[0];
+      const label = first?.prompt || first?.meaning || first?.word || 'New lesson';
+      chips.push(`Next: ${label}`);
+    }
+    return chips.slice(0, 3);
+  }, [streak, xp, previewItems]);
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>AmharicFlow</Text>
-      <Text style={styles.sub}>Learn Amharic with culture, sound, and streaks</Text>
+    <ScrollView
+      contentContainerStyle={[layout.screen, responsive.isCompact && layout.screenCompact]}
+      accessibilityLabel="Home screen with progress overview"
+    >
+      <Text style={typography.display} accessibilityRole="header">
+        AmharicFlow
+      </Text>
+      <Text style={[typography.bodyMuted, spacingStyles.mtSm]}>
+        Learn Amharic through culture, sound, and joyful streaks.
+      </Text>
 
       {suppressedUnits > 0 && (
-        <Text style={{ color: '#4b5563', marginTop: 8 }}>
-          Showing {filteredUnits.length} units tailored to your profile (hidden {suppressedUnits}).
+        <Text style={[typography.helper, spacingStyles.mtSm]}>
+          Showing {filteredUnits.length} units tailored to you (hidden {suppressedUnits}).
         </Text>
       )}
 
-      <View style={styles.rowBetween}>
-        <Stat label="XP" value={xp} />
-        <Stat label="Streak" value={`${streak}d`} />
-        <Stat label="Level" value="A1" />
+      <View style={[layout.rowBetween, spacingStyles.mtLg]}>
+        {statItems.map((item) => (
+          <Stat key={item.label} label={item.label} value={item.value} />
+        ))}
       </View>
 
-      <Text style={[styles.h2,{marginTop:20}]}>Today's Path</Text>
-      <View style={styles.gridWrap}>
-        {status !== 'ready' && <Text style={{ color: '#666' }}>Loading lessons…</Text>}
-        {status === 'ready' && previewItems.length === 0 && (
-          <Text style={{ color: '#a16207' }}>Set or broaden your goals to preview upcoming activities.</Text>
-        )}
-        {status === 'ready' && previewItems.map((item) => {
-          const label = item.char || item.word || item.text || item.target || '—';
-          return <Tile key={item.id}>{label.replace(/\s+.*/, '')}</Tile>;
-        })}
-      </View>
-      <View style={styles.rowLeft}>
-        <Button
-          title="Continue Lesson"
-          onPress={() => continueRoute ? go('Lesson', continueRoute) : null}
-          locked={!continueRoute}
-        />
-        <Button title="Quick Tips" onPress={() => go('Learn')} variant='outline' style={{marginLeft:12}} />
-      </View>
+      {achievementChips.length > 0 && (
+        <View style={[{ flexDirection: 'row', flexWrap: 'wrap' }, spacingStyles.mtSm]}>
+          {achievementChips.map((chip) => (
+            <View key={chip} style={{ marginRight: spacing.sm, marginBottom: spacing.sm }}>
+              <Chip active>{chip}</Chip>
+            </View>
+          ))}
+        </View>
+      )}
+
+      <DSCard tone="highlight" style={spacingStyles.mtXl} accessibilityLabel="Today's path with upcoming steps">
+        <Text style={typography.headline}>Today's Path</Text>
+        <Text style={[typography.helper, spacingStyles.mtSm]}>
+          Short steps keep learning light for younger learners. Tap a tile to peek ahead.
+        </Text>
+        <View style={[{ flexDirection: 'row', flexWrap: 'wrap' }, spacingStyles.mtMd]}>
+          {status !== 'ready' && (
+            <Text style={typography.helper}>Loading lessons…</Text>
+          )}
+          {status === 'ready' && previewItems.length === 0 && (
+            <Text style={[typography.helper, { color: palette.warning }]}>
+              Set or broaden your goals to preview upcoming activities.
+            </Text>
+          )}
+          {status === 'ready' &&
+            previewItems.map((item, index) => {
+              const rawLabel = item.char || item.word || item.text || item.target || '—';
+              const trimmed = rawLabel.replace(/\s+.*/, '');
+              return (
+                <Tile
+                  key={item.id}
+                  accessibilityLabel={`Step ${index + 1}. ${rawLabel}`}
+                  locked={false}
+                >
+                  {trimmed}
+                </Tile>
+              );
+            })}
+        </View>
+
+        <View style={[{ flexDirection: responsive.isCompact ? 'column' : 'row' }, spacingStyles.mtMd]}>
+          <Button
+            title="Continue Lesson"
+            onPress={() => (continueRoute ? go('Lesson', continueRoute) : null)}
+            locked={!continueRoute}
+          />
+          <Button
+            title="Quick Tips"
+            onPress={() => go('Learn')}
+            variant="outline"
+            style={responsive.isCompact ? spacingStyles.mtSm : spacingStyles.mlSm}
+          />
+        </View>
+      </DSCard>
     </ScrollView>
   );
 };
 
+
 const CheckpointsScreen = () => {
   const { units, status } = React.useContext(ContentContext);
   const { checkpointProgress, updateCheckpointProgress, ensureUnlocked, awardXp, streak } = React.useContext(AppContext);
+  const { typography, layout, spacingStyles, palette } = useDesignSystem();
+  const responsive = useResponsiveScreen();
   const [activeUnitId, setActiveUnitId] = useState(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState(null);
@@ -776,6 +856,29 @@ const CheckpointsScreen = () => {
   const currentQuestion = questions[questionIndex];
   const masteryThreshold = 80;
 
+  const quizStyles = useMemo(
+    () =>
+      StyleSheet.create({
+        option: {
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: palette.border,
+          borderRadius: radii.md,
+          padding: spacing.lg,
+          marginBottom: spacing.sm,
+          backgroundColor: palette.surface,
+        },
+        optionCorrect: {
+          borderColor: palette.success,
+          backgroundColor: 'rgba(22, 163, 74, 0.12)',
+        },
+        optionWrong: {
+          borderColor: palette.danger,
+          backgroundColor: 'rgba(220, 38, 38, 0.12)',
+        },
+      }),
+    [palette]
+  );
+
   const startQuiz = (unit) => {
     const generated = generateUnitQuestions(unit);
     if (!generated.length) {
@@ -786,7 +889,7 @@ const CheckpointsScreen = () => {
         passed: false,
         correct: 0,
         total: 0,
-        message: 'This checkpoint needs more interactive practice. Finish the lessons to unlock questions.',
+        message: 'Finish the lessons to unlock playful checkpoint questions.',
       });
       return;
     }
@@ -872,119 +975,133 @@ const CheckpointsScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.containerPad}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <Text style={styles.h2}>Checkpoints & Quizzes</Text>
-        <Text style={styles.sub}>Pass mastery quizzes to unlock new units.</Text>
+    <ScrollView
+      contentContainerStyle={[layout.screen, responsive.isCompact && layout.screenCompact]}
+      accessibilityLabel="Checkpoints screen"
+    >
+      <Text style={typography.headline} accessibilityRole="header">
+        Checkpoints & Quizzes
+      </Text>
+      <Text style={[typography.bodyMuted, spacingStyles.mtSm]}>
+        Pass mastery quizzes to unlock new stories and celebrate progress.
+      </Text>
 
-        {summary && (
-          <View
-            style={[
-              styles.card,
-              {
-                marginTop: 16,
-                borderColor: summary.passed ? '#34d399' : '#fbbf24',
-                backgroundColor: summary.passed ? '#ecfdf5' : '#fffbeb',
-              },
-            ]}
-          >
-            <Text style={{ fontWeight: '700' }}>{summary.title}</Text>
-            <Text style={{ marginTop: 4, color: '#111827' }}>
-              Score {summary.percent}% ({summary.correct}/{summary.total || 0})
-            </Text>
-            <Text style={{ marginTop: 4, color: '#4b5563' }}>{summary.message}</Text>
-          </View>
-        )}
+      {summary && (
+        <DSCard
+          tone={summary.passed ? 'highlight' : 'muted'}
+          style={spacingStyles.mtLg}
+          accessibilityLabel={`Summary for ${summary.title}. Score ${summary.percent} percent.`}
+        >
+          <Text style={typography.title}>{summary.title}</Text>
+          <Text style={[typography.body, spacingStyles.mtSm]}>
+            Score {summary.percent}% ({summary.correct}/{summary.total || 0})
+          </Text>
+          <Text style={[typography.helper, spacingStyles.mtSm]}>{summary.message}</Text>
+        </DSCard>
+      )}
 
-        {status !== 'ready' && (
-          <Text style={{ color: '#6b7280', marginTop: 12 }}>Loading checkpoints…</Text>
-        )}
+      {status !== 'ready' && (
+        <Text style={[typography.helper, spacingStyles.mtLg]}>Loading checkpoints…</Text>
+      )}
 
-        {status === 'ready' && !activeUnit && (
-          <View style={{ marginTop: 16 }}>
-            {units.map((unit) => {
-              const progress = checkpointProgress[unit.id] || {};
-              const unlocked = !!progress.unlocked;
-              const mastered = !!progress.mastered;
-              const lastScore = progress.lastScore;
-              const statusLabel = mastered
-                ? 'Mastered'
-                : unlocked
-                  ? lastScore != null
-                    ? `Unlocked · Last score ${lastScore}%`
-                    : 'Unlocked'
-                  : 'Locked · Clear prior checkpoint';
-              return (
-                <View key={unit.id} style={styles.card}>
-                  <Text style={styles.cardTitle}>{unit.title}</Text>
-                  <Text style={{ color: '#6b7280', marginBottom: 8 }}>{unit.description}</Text>
-                  <Text style={{ color: mastered ? '#047857' : unlocked ? '#2563eb' : '#b91c1c' }}>{statusLabel}</Text>
-                  <Button
-                    title={unlocked ? (mastered ? 'Retake checkpoint' : 'Start checkpoint') : 'Locked'}
-                    locked={!unlocked}
-                    onPress={() => startQuiz(unit)}
-                    style={{ marginTop: 12 }}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        )}
+      {status === 'ready' && !activeUnit && (
+        <View style={spacingStyles.mtLg}>
+          {units.map((unit) => {
+            const progress = checkpointProgress[unit.id] || {};
+            const unlocked = !!progress.unlocked;
+            const mastered = !!progress.mastered;
+            const lastScore = progress.lastScore;
+            const statusLabel = mastered
+              ? 'Mastered'
+              : unlocked
+                ? lastScore != null
+                  ? `Unlocked · Last score ${lastScore}%`
+                  : 'Unlocked'
+                : 'Locked · Clear prior checkpoint';
+            return (
+              <DSCard
+                key={unit.id}
+                tone={mastered ? 'highlight' : unlocked ? 'default' : 'muted'}
+                style={spacingStyles.mtSm}
+                accessibilityLabel={`${unit.title}. ${statusLabel}.`}
+              >
+                <Text style={typography.title}>{unit.title}</Text>
+                <Text style={[typography.helper, spacingStyles.mtSm]}>{unit.description}</Text>
+                <Text style={[typography.caption, spacingStyles.mtSm, { color: palette.accent }]}>{statusLabel}</Text>
+                <Button
+                  title={mastered ? 'Review Mastery' : unlocked ? 'Start Checkpoint' : 'Locked'}
+                  onPress={() => (unlocked ? startQuiz(unit) : null)}
+                  locked={!unlocked}
+                  style={spacingStyles.mtSm}
+                />
+              </DSCard>
+            );
+          })}
+        </View>
+      )}
 
-        {activeUnit && currentQuestion && (
-          <View style={[styles.card, { marginTop: 16 }]}> 
-            <Text style={styles.cardTitle}>
-              {activeUnit.title} · Question {questionIndex + 1} / {questions.length}
-            </Text>
-            <Text style={{ fontSize: 18 }}>{currentQuestion.prompt}</Text>
-            {currentQuestion.helper && (
-              <Text style={{ color: '#6b7280', marginTop: 4 }}>{currentQuestion.helper}</Text>
-            )}
+      {activeUnit && (
+        <DSCard
+          style={spacingStyles.mtLg}
+          accessibilityLabel={`${activeUnit.title} checkpoint question ${questionIndex + 1} of ${questions.length}`}
+        >
+          <Text style={typography.title}>{activeUnit.title}</Text>
+          <Text style={[typography.helper, spacingStyles.mtSm]}>
+            Question {questionIndex + 1} of {questions.length}
+          </Text>
 
-            <View style={{ marginTop: 12 }}>
-              {currentQuestion.choices.map((choice, idx) => {
-                const isSelected = selectedChoice === choice;
-                const isCorrect = selectedChoice != null && choice === currentQuestion.answer;
-                const isWrong = isSelected && !isCorrect;
-                return (
-                  <TouchableOpacity
-                    key={idx}
-                    onPress={() => handleSelect(choice)}
-                    disabled={selectedChoice != null}
-                    style={[
-                      styles.quizOption,
-                      isCorrect && styles.quizOptionCorrect,
-                      isWrong && styles.quizOptionWrong,
-                    ]}
-                  >
-                    <Text style={styles.quizOptionText}>{choice}</Text>
-                  </TouchableOpacity>
-                );
-              })}
+          {currentQuestion && (
+            <View style={spacingStyles.mtMd}>
+              <Text style={[typography.bodyStrong, { fontSize: typography.bodyStrong.fontSize + 2 }]}>
+                {currentQuestion.prompt}
+              </Text>
+              {currentQuestion.helper && (
+                <Text style={[typography.helper, spacingStyles.mtSm]}>{currentQuestion.helper}</Text>
+              )}
+              <View style={spacingStyles.mtMd}>
+                {currentQuestion.choices.map((choice) => {
+                  const isCorrectChoice = choice === currentQuestion.answer;
+                  const isSelected = choice === selectedChoice;
+                  return (
+                    <TouchableOpacity
+                      key={choice}
+                      onPress={() => handleSelect(choice)}
+                      disabled={!!selectedChoice}
+                      style={[
+                        quizStyles.option,
+                        selectedChoice && isCorrectChoice && quizStyles.optionCorrect,
+                        selectedChoice && isSelected && !isCorrectChoice && quizStyles.optionWrong,
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: !!selectedChoice, selected: isSelected }}
+                      accessibilityLabel={`${choice}${isCorrectChoice ? ' correct answer' : ''}`}
+                    >
+                      <Text style={typography.body}>{choice}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
+          )}
 
-            {feedback && (
-              <Text style={{ marginTop: 8, color: '#2563eb' }}>{feedback}</Text>
-            )}
+          {feedback && <Text style={[typography.helper, spacingStyles.mtSm]}>{feedback}</Text>}
 
-            {selectedChoice && (
-              <Button
-                title={questionIndex === questions.length - 1 ? 'Finish checkpoint' : 'Next question'}
-                onPress={handleNext}
-                style={{ marginTop: 12 }}
-              />
-            )}
-
+          <View style={[{ flexDirection: responsive.isCompact ? 'column' : 'row' }, spacingStyles.mtLg]}>
             <Button
-              title="Quit checkpoint"
-              variant="outline"
+              title={questionIndex >= questions.length - 1 ? 'Finish' : 'Next'}
+              onPress={handleNext}
+              locked={!selectedChoice}
+            />
+            <Button
+              title="Stop"
               onPress={cancelQuiz}
-              style={{ marginTop: 8 }}
+              variant="outline"
+              style={responsive.isCompact ? spacingStyles.mtSm : spacingStyles.mlSm}
             />
           </View>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+        </DSCard>
+      )}
+    </ScrollView>
   );
 };
 
@@ -994,6 +1111,7 @@ const LearnScreen = ({ go }) => {
   const [page, setPage] = useState(0);
   const unitsPerPage = 3;
   useEffect(() => { setPage(0); }, [units.length]);
+  const { typography, spacingStyles, palette } = useDesignSystem();
 
   useEffect(() => {
     if (units.length) {
@@ -1018,9 +1136,11 @@ const LearnScreen = ({ go }) => {
   return (
     <SafeAreaView style={styles.containerPad}>
       <Text style={styles.h2}>Units</Text>
-      {status !== 'ready' && <Text style={{ color: '#666', marginTop: 12 }}>Loading course content…</Text>}
+      {status !== 'ready' && (
+        <Text style={[typography.helper, spacingStyles.mtMd]}>Loading course content…</Text>
+      )}
       {status === 'ready' && suppressedUnits > 0 && (
-        <Text style={{ color: '#4b5563', marginTop: 8 }}>
+        <Text style={[typography.helper, spacingStyles.mtSm]}>
           Filtered out {suppressedUnits} unit{suppressedUnits === 1 ? '' : 's'} not matched to your profile.
         </Text>
       )}
@@ -1040,18 +1160,26 @@ const LearnScreen = ({ go }) => {
               return (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{item.title}</Text>
-                  <Text style={{ color: '#666', marginBottom: 8 }}>{item.description}</Text>
-                  <Text style={{ color: '#888', marginBottom: 4 }}>
+                  <Text style={[typography.helper, spacingStyles.mbSm]}>{item.description}</Text>
+                  <Text style={[typography.helper, spacingStyles.mbSm]}>
                     {item.metadata?.cefr || '—'} · {item.metadata?.difficulty || '—'} · ages {item.metadata?.ageRange || '—'}
                   </Text>
-                  <Text style={{ color: unlocked ? '#047857' : '#b91c1c', marginBottom: 8 }}>{statusLabel}</Text>
+                  <Text
+                    style={[
+                      typography.bodyStrong,
+                      spacingStyles.mbSm,
+                      { color: unlocked ? palette.success : palette.danger },
+                    ]}
+                  >
+                    {statusLabel}
+                  </Text>
                   {hiddenLessons > 0 && (
-                    <Text style={{ color: '#a16207', marginBottom: 4 }}>
+                    <Text style={[typography.helper, spacingStyles.mbSm, { color: palette.warning }]}>
                       {hiddenLessons} lesson{hiddenLessons === 1 ? '' : 's'} hidden for this profile. Adjust goals to see everything.
                     </Text>
                   )}
                   {lessonsToShow.length === 0 && (
-                    <Text style={{ color: '#6b7280' }}>
+                    <Text style={typography.helper}>
                       No lessons unlocked for this profile yet. Update your profile to explore more here.
                     </Text>
                   )}
@@ -1069,17 +1197,17 @@ const LearnScreen = ({ go }) => {
               );
             }}
           />
-          <View style={[styles.rowBetween, { marginTop: 16 }]}>
-            <Button
-              title="Prev"
-              variant="outline"
-              disabled={page === 0}
-              onPress={() => setPage((p) => Math.max(0, p - 1))}
-            />
-            <Text style={{ color: '#666' }}>Page {page + 1} of {totalPages}</Text>
-            <Button
-              title="Next"
-              variant="outline"
+                  <View style={[styles.rowBetween, spacingStyles.mtLg]}>
+                    <Button
+                      title="Prev"
+                      variant="outline"
+                      disabled={page === 0}
+                      onPress={() => setPage((p) => Math.max(0, p - 1))}
+                    />
+                    <Text style={typography.helper}>Page {page + 1} of {totalPages}</Text>
+                    <Button
+                      title="Next"
+                      variant="outline"
               disabled={page >= totalPages - 1}
               onPress={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
             />
@@ -1094,6 +1222,7 @@ const LessonScreen = ({ route }) => {
   const { unitId, lessonId } = route || {};
   const { awardXp, addToReview, profile, performance } = React.useContext(AppContext);
   const { units, status } = React.useContext(ContentContext);
+  const { typography, spacingStyles, palette } = useDesignSystem();
 
   const unit = units.find((u) => u.id === unitId) || units[0];
   const lessons = unit?.lessons || [];
@@ -1222,7 +1351,7 @@ const LessonScreen = ({ route }) => {
     return (
       <SafeAreaView style={styles.containerPad}>
         <Text style={styles.h2}>Lesson</Text>
-        <Text style={{ color: '#666', marginTop: 12 }}>Loading lesson data…</Text>
+        <Text style={[typography.helper, spacingStyles.mtMd]}>Loading lesson data…</Text>
       </SafeAreaView>
     );
   }
@@ -1233,7 +1362,7 @@ const LessonScreen = ({ route }) => {
     return (
       <SafeAreaView style={styles.containerPad}>
         <Text style={styles.h2}>Lesson</Text>
-        <Text style={{ color: '#666', marginTop: 12 }}>
+        <Text style={[typography.helper, spacingStyles.mtMd]}>
           {noLessonsForProfile
             ? 'All lessons in this unit are tuned for other learner profiles. Update your learning profile to unlock them.'
             : 'No lesson selected. Choose one from Learn.'}
@@ -1244,7 +1373,11 @@ const LessonScreen = ({ route }) => {
 
   const lessonScaffolding = useMemo(() => getLessonScaffoldingText(lesson, profile), [lesson, profile]);
   const itemScaffolding = useMemo(() => getItemScaffoldingText(item, profile), [item, profile]);
-  const scaffoldingColor = profile?.ageRange === 'kid' ? '#b45309' : profile?.ageRange === 'teen' ? '#1d4ed8' : '#2563eb';
+  const scaffoldingColor = profile?.ageRange === 'kid'
+    ? palette.warning
+    : profile?.ageRange === 'teen'
+      ? palette.accent
+      : palette.primary;
 
   const next = () => {
     if (!hasLessonsForProfile) {
@@ -1369,10 +1502,10 @@ const LessonScreen = ({ route }) => {
 
       <View style={styles.lessonBox}>
         {lessonScaffolding && (
-          <Text style={{ color: scaffoldingColor, marginBottom: 12 }}>{lessonScaffolding}</Text>
+          <Text style={[typography.helper, spacingStyles.mbSm, { color: scaffoldingColor }]}>{lessonScaffolding}</Text>
         )}
         {!items.length && (
-          <Text style={{ color: '#6b7280' }}>
+          <Text style={typography.helper}>
             This lesson has no activities for the current profile. Update your goals or proficiency to unlock more practice.
           </Text>
         )}
@@ -1381,11 +1514,11 @@ const LessonScreen = ({ route }) => {
           <View style={{ alignItems: 'center' }}>
             {item.char && <Text style={{ fontSize: 64, marginBottom: 8 }}>{item.char}</Text>}
             {item.word && <Text style={{ fontSize: 48, marginBottom: 8 }}>{item.word}</Text>}
-            <Text style={{ fontSize: 16, color: '#555' }}>
+            <Text style={[typography.body, spacingStyles.mtSm]}>
               {item.latin}{item.meaning ? ` · ${item.meaning}` : ''}
             </Text>
             {itemScaffolding && (
-              <Text style={{ color: scaffoldingColor, marginTop: 8, textAlign: 'center' }}>{itemScaffolding}</Text>
+              <Text style={[typography.helper, spacingStyles.mtSm, { color: scaffoldingColor, textAlign: 'center' }]}>{itemScaffolding}</Text>
             )}
             {hasAudio && (
               <View style={styles.audioBlock}>
@@ -1403,16 +1536,16 @@ const LessonScreen = ({ route }) => {
                 )}
               </View>
             )}
-            <Button title="Continue" onPress={next} style={{ marginTop: 12 }} />
+            <Button title="Continue" onPress={next} style={spacingStyles.mtMd} />
           </View>
         )}
 
         {/* CHOICE */}
         {item?.type === 'choice' && (
           <View>
-            <Text style={{ fontSize: 18, marginBottom: 16 }}>{item.prompt}</Text>
+            <Text style={{ fontSize: 18, marginBottom: spacing.lg }}>{item.prompt}</Text>
             {itemScaffolding && (
-              <Text style={{ color: scaffoldingColor, marginBottom: 12 }}>{itemScaffolding}</Text>
+              <Text style={[typography.helper, spacingStyles.mbSm, { color: scaffoldingColor }]}>{itemScaffolding}</Text>
             )}
             <View style={styles.gridWrap}>
               {item.choices.map((c, i) => (
@@ -1430,9 +1563,9 @@ const LessonScreen = ({ route }) => {
         {/* BUILD (order-sensitive) */}
         {item?.type === 'build' && (
           <View>
-            <Text style={{ fontSize: 18, marginBottom: 8 }}>Build: {item.target}</Text>
+            <Text style={{ fontSize: 18, marginBottom: spacing.sm }}>Build: {item.target}</Text>
             {itemScaffolding && (
-              <Text style={{ color: scaffoldingColor, marginBottom: 12 }}>{itemScaffolding}</Text>
+              <Text style={[typography.helper, spacingStyles.mbSm, { color: scaffoldingColor }]}>{itemScaffolding}</Text>
             )}
 
             {/* Selected preview */}
@@ -1448,7 +1581,7 @@ const LessonScreen = ({ route }) => {
             </View>
 
             {/* Available pieces */}
-            <Text style={{ marginTop: 12, color: '#666' }}>Tap letters in order</Text>
+            <Text style={[typography.helper, spacingStyles.mtMd]}>Tap letters in order</Text>
             <View style={styles.gridWrap}>
               {item.pieces.map((c, i) => {
                 const pickedAlready = usedIdx.has(i);
@@ -1459,7 +1592,7 @@ const LessonScreen = ({ route }) => {
                     disabled={pickedAlready}
                     style={[
                       styles.tile,
-                      pickedAlready && { opacity: 0.5, borderWidth: 2, borderColor: '#bbb' },
+                      pickedAlready && { opacity: 0.5, borderWidth: 2, borderColor: palette.border },
                     ]}
                   >
                     <Text style={styles.tileText}>{c}</Text>
@@ -1473,13 +1606,13 @@ const LessonScreen = ({ route }) => {
               title={canSubmit ? 'Submit' : `Pick ${item.target.length - picked.length} more`}
               onPress={handleSubmitBuild}
               variant={canSubmit ? 'solid' : 'outline'}
-              style={{ marginTop: 8 }}
+              style={spacingStyles.mtSm}
             />
           </View>
         )}
       </View>
 
-      <Text style={{ textAlign: 'center', color: '#888' }}>
+      <Text style={[typography.helper, { textAlign: 'center' }]}>
         Item {items.length ? index + 1 : 0} / {items.length} · Lesson {filteredLessons.length ? lessonIndex + 1 : 0} / {filteredLessons.length}
       </Text>
     </SafeAreaView>
@@ -1492,6 +1625,7 @@ const ReviewScreen = () => {
   const { units } = React.useContext(ContentContext);
   const [showAnswer, setShowAnswer] = useState(false);
   const [lastResult, setLastResult] = useState(null);
+  const { typography, spacingStyles, palette } = useDesignSystem();
 
   const now = Date.now();
   const cards = useMemo(() => {
@@ -1576,61 +1710,59 @@ const ReviewScreen = () => {
         <Text style={styles.sub}>
           Due now: {dueCards.length} · Scheduled later: {cards.length - dueCards.length}
         </Text>
-        <Text style={{ marginTop: 8, color: '#4b5563' }}>
+        <Text style={[typography.helper, spacingStyles.mtSm]}>
           Today: {todayStats.reviews} reviews ({todayStats.passes} passes · {todayStats.fails} retries)
         </Text>
-        <Text style={{ marginTop: 4, color: '#2563eb' }}>
+        <Text style={[typography.helper, spacingStyles.mtSm, { color: palette.primary }]}>
           {streak > 0 ? `Streak ${streak} day${streak === 1 ? '' : 's'} · XP boost +${streakBoost}%` : 'Build a streak to boost XP'}
         </Text>
-        <Text style={{ marginTop: 4, color: '#1f2937' }}>
+        <Text style={[typography.body, spacingStyles.mtSm]}>
           {accuracyPercent != null ? `Rolling accuracy ${accuracyPercent}% · ${frequencyDescriptor}` : frequencyDescriptor}
         </Text>
-        <Text style={{ marginTop: 4, color: '#6b7280' }}>{encouragement}</Text>
+        <Text style={[typography.helper, spacingStyles.mtSm]}>{encouragement}</Text>
         {reminderText && (
-          <Text style={{ marginTop: 4, color: '#047857' }}>
+          <Text style={[typography.helper, spacingStyles.mtSm, { color: palette.success }]}>
             Next reminder in {reminderText}
           </Text>
         )}
         {lastResult && (
-          <View style={[styles.card, { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0' }]}>
-            <Text style={{ fontWeight: '700', color: '#14532d' }}>
-              Logged quality {lastResult.quality}
-            </Text>
-            <Text style={{ color: '#166534', marginTop: 4 }}>{lastResult.message}</Text>
-          </View>
+          <DSCard tone="highlight" style={spacingStyles.mtSm} accessibilityLabel={`Logged review quality ${lastResult.quality}`}>
+            <Text style={[typography.bodyStrong, { color: palette.success }]}>Logged quality {lastResult.quality}</Text>
+            <Text style={[typography.helper, spacingStyles.mtSm, { color: palette.success }]}>{lastResult.message}</Text>
+          </DSCard>
         )}
 
         {!activeCard && (
-          <View style={[styles.card, { marginTop: 16 }]}>
-            <Text style={{ fontWeight: '600' }}>You're all caught up!</Text>
-            <Text style={{ color: '#4b5563', marginTop: 4 }}>
+          <DSCard tone="muted" style={spacingStyles.mtLg} accessibilityLabel="No review cards due">
+            <Text style={typography.bodyStrong}>You're all caught up!</Text>
+            <Text style={[typography.helper, spacingStyles.mtSm]}>
               Check back later for new reviews or unlock more lessons to queue fresh cards.
             </Text>
-          </View>
+          </DSCard>
         )}
 
         {activeCard && (
-          <View style={[styles.card, { marginTop: 16 }]}> 
+          <DSCard style={spacingStyles.mtLg} accessibilityLabel={`Review prompt ${prompt}`}>
             <Text style={styles.cardTitle}>Prompt</Text>
             <Text style={{ fontSize: 18 }}>{prompt}</Text>
             {choices && (
-              <View style={{ marginTop: 12 }}>
-                <Text style={{ color: '#6b7280', marginBottom: 4 }}>Choices</Text>
+              <View style={spacingStyles.mtMd}>
+                <Text style={[typography.helper, spacingStyles.mbSm]}>Choices</Text>
                 {choices.map((choice, idx) => (
-                  <Text key={idx} style={{ paddingVertical: 2, color: '#111827' }}>• {choice}</Text>
+                  <Text key={idx} style={{ paddingVertical: 2, color: palette.text }}>• {choice}</Text>
                 ))}
               </View>
             )}
             {showAnswer ? (
-              <View style={{ marginTop: 12 }}>
-                <Text style={{ color: '#16a34a', fontWeight: '600' }}>Answer</Text>
+              <View style={spacingStyles.mtMd}>
+                <Text style={[typography.bodyStrong, { color: palette.success }]}>Answer</Text>
                 <Text style={{ marginTop: 4, fontSize: 18 }}>{answer || 'Reflect on your answer.'}</Text>
               </View>
             ) : (
-              <Button title="Reveal answer" onPress={handleReveal} style={{ marginTop: 12 }} />
+              <Button title="Reveal answer" onPress={handleReveal} style={spacingStyles.mtMd} />
             )}
 
-            <Text style={{ marginTop: 16, color: '#6b7280' }}>How well did you recall it?</Text>
+            <Text style={[typography.helper, spacingStyles.mtLg]}>How well did you recall it?</Text>
             <View style={styles.ratingRow}>
               {QUALITY_SCALE.map((opt) => {
                 const isActive = opt.value === activeCard.lastQuality;
@@ -1641,17 +1773,18 @@ const ReviewScreen = () => {
                     style={[styles.ratingChip, isActive && styles.ratingChipActive]}
                   >
                     <Text style={[styles.ratingChipText, isActive && styles.ratingChipTextActive]}>{opt.label}</Text>
-                    <Text style={{ fontSize: 10, color: isActive ? '#e0f2f1' : '#6b7280' }}>{opt.helper}</Text>
+                    <Text style={{ fontSize: 10, color: isActive ? palette.surface : palette.textSubtle }}>{opt.helper}</Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          </View>
+          </DSCard>
         )}
       </ScrollView>
     </SafeAreaView>
   );
 };
+
 
 const SpeakScreen = () => {
   const { premium } = React.useContext(AppContext);
@@ -1663,6 +1796,7 @@ const SpeakScreen = () => {
   const [playbackState, setPlaybackState] = useState('idle');
   const recordingRef = useRef(null);
   const playbackRef = useRef(null);
+  const { typography, spacingStyles, palette } = useDesignSystem();
 
   const cleanupPlayback = useCallback(async () => {
     if (playbackRef.current) {
@@ -1854,14 +1988,16 @@ const SpeakScreen = () => {
       )}
 
       {status === 'uploading' && (
-        <View style={styles.card}>
-          <Text style={{ fontWeight: '600' }}>Uploading recording securely…</Text>
-          <Text style={{ color: '#666', marginTop: 4 }}>Scoring your pronunciation with the cloud coach.</Text>
-        </View>
+        <DSCard style={spacingStyles.mtMd} accessibilityLabel="Uploading recording for scoring">
+          <Text style={typography.bodyStrong}>Uploading recording securely…</Text>
+          <Text style={[typography.helper, spacingStyles.mtSm]}>
+            Scoring your pronunciation with the cloud coach.
+          </Text>
+        </DSCard>
       )}
 
       {uri && (
-        <View style={[styles.rowLeft, { marginTop: 16 }]}> 
+        <View style={[styles.rowLeft, spacingStyles.mtLg]}> 
           <Button
             title={playbackLabel}
             onPress={playRecording}
@@ -1872,18 +2008,18 @@ const SpeakScreen = () => {
             variant="outline"
             onPress={startRec}
             disabled={isRecording || isBusy || !premium}
-            style={{ marginLeft: 12 }}
+            style={spacingStyles.mlSm}
           />
         </View>
       )}
 
       {displayScore != null && (
-        <View style={[styles.card, { marginTop: 20 }]}> 
-          <Text style={{ fontWeight: '700', fontSize: 18 }}>Score: {displayScore}/100</Text>
+        <DSCard style={spacingStyles.mtXl} accessibilityLabel={`Speaking score ${displayScore} out of 100`}>
+          <Text style={[typography.bodyStrong, { fontSize: typography.bodyStrong.fontSize + 2 }]}>Score: {displayScore}/100</Text>
           {score?.transcript && (
-            <Text style={{ color: '#555', marginTop: 4 }}>Model heard: {score.transcript}</Text>
+            <Text style={[typography.helper, spacingStyles.mtSm]}>Model heard: {score.transcript}</Text>
           )}
-          <Text style={{ color: '#333', marginTop: 12, fontWeight: '600' }}>Phoneme feedback</Text>
+          <Text style={[typography.bodyStrong, spacingStyles.mtLg]}>Phoneme feedback</Text>
           {Array.isArray(score?.phonemes) && score.phonemes.map((p, idx) => {
             const accuracyValue = p.accuracy ?? 0;
             const percent = accuracyValue <= 1 ? Math.round(accuracyValue * 100) : Math.round(accuracyValue);
@@ -1895,11 +2031,11 @@ const SpeakScreen = () => {
               </View>
             );
           })}
-        </View>
+        </DSCard>
       )}
 
       {error && (
-        <Text style={{ marginTop: 16, color: '#b91c1c' }}>{error.message}</Text>
+        <Text style={[typography.helper, spacingStyles.mtLg, { color: palette.danger }]}>{error.message}</Text>
       )}
     </SafeAreaView>
   );
@@ -1933,6 +2069,7 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
   const [proficiency, setProficiency] = useState(profile?.proficiency || 'beginner');
   const [localMessage, setLocalMessage] = useState(null);
   const saving = profileStatus === 'saving';
+  const { typography, spacingStyles, palette } = useDesignSystem();
 
   useEffect(() => {
     if (!profile) return;
@@ -1970,7 +2107,7 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
       <Text style={styles.cardTitle}>Set up your learning profile</Text>
       <Text style={styles.sectionNote}>Personalize lessons for your age, goals, and experience.</Text>
 
-      <Text style={[styles.cardTitle, { marginTop: 12 }]}>Age group</Text>
+      <Text style={[styles.cardTitle, spacingStyles.mtMd]}>Age group</Text>
       {AGE_OPTIONS.map((opt) => {
         const active = ageRange === opt.value;
         return (
@@ -1986,9 +2123,9 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
         );
       })}
 
-      <Text style={[styles.cardTitle, { marginTop: 12 }]}>Goals</Text>
+      <Text style={[styles.cardTitle, spacingStyles.mtMd]}>Goals</Text>
       <Text style={styles.sectionNote}>Pick a few targets so we can queue the right content.</Text>
-      <View style={{ marginTop: 8 }}>
+      <View style={spacingStyles.mtSm}>
         {GOAL_OPTIONS.map((opt) => {
           const active = goals.includes(opt.value);
           return (
@@ -2005,7 +2142,7 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
         })}
       </View>
 
-      <Text style={[styles.cardTitle, { marginTop: 12 }]}>Current proficiency</Text>
+      <Text style={[styles.cardTitle, spacingStyles.mtMd]}>Current proficiency</Text>
       {PROFICIENCY_OPTIONS.map((opt) => {
         const active = proficiency === opt.value;
         return (
@@ -2022,19 +2159,25 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
       })}
 
       {(localMessage || profileError) && (
-        <Text style={{ marginTop: 12, color: (localMessage?.type || (profileError ? 'error' : '')) === 'error' ? '#b91c1c' : '#047857' }}>
+        <Text
+          style={[
+            typography.helper,
+            spacingStyles.mtMd,
+            { color: (localMessage?.type || (profileError ? 'error' : '')) === 'error' ? palette.danger : palette.success },
+          ]}
+        >
           {localMessage?.text || profileError?.message}
         </Text>
       )}
 
-      <View style={[styles.rowLeft, { marginTop: 12 }]}>
+      <View style={[styles.rowLeft, spacingStyles.mtMd]}>
         <Button title={saving ? 'Saving…' : 'Save profile'} onPress={handleSave} disabled={saving} />
         {onCancel && (
           <Button
             title="Cancel"
             variant="outline"
             onPress={() => { setLocalMessage(null); onCancel(); }}
-            style={{ marginLeft: 12 }}
+            style={spacingStyles.mlSm}
           />
         )}
       </View>
@@ -2057,6 +2200,7 @@ const ProfileScreen = () => {
     : performance?.recommendedFrequency === 'light'
       ? 'Light review cadence'
       : 'Standard review cadence';
+  const { spacingStyles, palette } = useDesignSystem();
 
   return (
     <SafeAreaView style={styles.containerPad}>
@@ -2068,7 +2212,7 @@ const ProfileScreen = () => {
           <Stat label="Level" value="A1" />
         </View>
 
-        <Text style={[styles.h2, { marginTop: 20 }]}>Learning Profile</Text>
+        <Text style={[styles.h2, spacingStyles.mtXl]}>Learning Profile</Text>
         {(needsProfile || editing) ? (
           <View style={styles.card}>
             <ProfileSetupScreen
@@ -2076,7 +2220,7 @@ const ProfileScreen = () => {
               onCancel={needsProfile ? undefined : () => setEditing(false)}
             />
             {profileStatus === 'saving' && (
-              <Text style={{ color: '#2563eb', marginTop: 8 }}>Syncing profile…</Text>
+              <Text style={[styles.sectionNote, spacingStyles.mtSm, { color: palette.accent }]}>Syncing profile…</Text>
             )}
           </View>
         ) : (
@@ -2089,22 +2233,27 @@ const ProfileScreen = () => {
               Review cadence: {frequencyDescriptor}{accuracyPercent != null ? ` · accuracy ${accuracyPercent}%` : ''}
             </Text>
             {profileError && (
-              <Text style={{ color: '#b91c1c', marginTop: 8 }}>Sync issue: {profileError.message}</Text>
+              <Text style={[styles.sectionNote, spacingStyles.mtSm, { color: palette.danger }]}>Sync issue: {profileError.message}</Text>
             )}
-            <View style={[styles.rowLeft, { marginTop: 12 }]}>
+            <View style={[styles.rowLeft, spacingStyles.mtMd]}>
               <Button title="Edit profile" onPress={() => setEditing(true)} />
             </View>
           </View>
         )}
 
-        <Text style={[styles.h2, { marginTop: 20 }]}>Premium</Text>
+        <Text style={[styles.h2, spacingStyles.mtXl]}>Premium</Text>
         <View style={styles.card}>
           <Text>Unlock Speaking Coach, Offline lessons, Adaptive review</Text>
           <View style={styles.rowLeft}>
             <Button title={premium ? 'Premium active' : 'Upgrade – $7.99/mo'} onPress={() => {
               setPremium(p => { const np = !p; store.set('premium', np); return np; });
             }} />
-            <Button title="Restore" variant='outline' onPress={() => Alert.alert('Restore', 'Hook up RevenueCat / IAP here')} style={{marginLeft:12}} />
+            <Button
+              title="Restore"
+              variant='outline'
+              onPress={() => Alert.alert('Restore', 'Hook up RevenueCat / IAP here')}
+              style={spacingStyles.mlSm}
+            />
           </View>
         </View>
       </ScrollView>
@@ -2143,18 +2292,21 @@ function runSelfTests() {
 
 const TestsScreen = () => {
   const tests = useMemo(runSelfTests, []);
+  const { typography, spacingStyles, palette } = useDesignSystem();
   return (
     <SafeAreaView style={styles.containerPad}>
       <Text style={styles.h2}>Runtime Self-Tests</Text>
       <View style={styles.card}>
         {tests.map((t, i) => (
-          <View key={i} style={{marginBottom:8}}>
-            <Text style={{fontWeight:'700'}}>{t.name}</Text>
-            <Text style={{color: t.pass ? 'green' : 'red'}}>{t.pass ? 'PASS' : 'FAIL'} {t.got !== undefined ? `· got: ${String(t.got)}` : ''}</Text>
+          <View key={i} style={spacingStyles.mbSm}>
+            <Text style={typography.bodyStrong}>{t.name}</Text>
+            <Text style={{ color: t.pass ? palette.success : palette.danger }}>
+              {t.pass ? 'PASS' : 'FAIL'} {t.got !== undefined ? `· got: ${String(t.got)}` : ''}
+            </Text>
           </View>
         ))}
       </View>
-      <Text style={{marginTop:8, color:'#666'}}>Add more tests as features grow.</Text>
+      <Text style={[typography.helper, spacingStyles.mtSm]}>Add more tests as features grow.</Text>
     </SafeAreaView>
   );
 };
@@ -2164,6 +2316,7 @@ export default function App() {
   const appState = useAppState();
   const contentState = useContentState();
   const [tab, setTab] = useState('Home');
+  const { layout } = useDesignSystem();
   useEffect(() => {
     Audio.setAudioModeAsync({
       allowsRecordingIOS: false,
@@ -2190,8 +2343,8 @@ export default function App() {
   return (
     <AppContext.Provider value={appState}>
       <ContentContext.Provider value={contentState}>
-        <SafeAreaView style={{flex:1, backgroundColor:'#fff'}}>
-          <TabBar current={tab} onChange={setTab} />
+        <SafeAreaView style={layout.safeArea}>
+          <DSTabBar tabs={TAB_ITEMS} currentKey={tab} onChange={setTab} />
           {tab === 'Home' && <HomeScreen go={go} />}
           {tab === 'Learn' && <LearnScreen go={go} />}
           {tab === 'Checkpoints' && <CheckpointsScreen />}
@@ -2207,67 +2360,138 @@ export default function App() {
 }
 
 // ------------------ Styles (avoid unsupported props like `gap`) ------------------
+const basePalette = colors.light;
+
 const styles = StyleSheet.create({
-  container: { padding: 16, backgroundColor: '#fff' },
-  containerPad: { flex:1, padding:16, backgroundColor:'#fff' },
-  title: { fontSize: 28, fontWeight: '700' },
-  sub: { color: '#666', marginTop: 4 },
-  h2: { fontSize: 20, fontWeight: '700' },
+  container: { padding: spacing.lg, backgroundColor: basePalette.surface },
+  containerPad: { flex: 1, padding: spacing.lg, backgroundColor: basePalette.surface },
+  title: { fontSize: 28, fontWeight: '700', color: basePalette.text },
+  sub: { color: basePalette.textSubtle, marginTop: spacing.sm },
+  h2: { fontSize: 20, fontWeight: '700', color: basePalette.text },
 
-  rowBetween: { flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginTop: 12 },
-  rowLeft: { flexDirection:'row', alignItems:'center', marginTop:12 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },
+  rowLeft: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.md },
 
-  gridWrap: { flexDirection:'row', flexWrap:'wrap', marginVertical: 12 },
-  tile: { backgroundColor:'#FDE68A', borderRadius: 16, paddingVertical: 16, paddingHorizontal: 20, minWidth: 64, alignItems:'center', marginRight:12, marginBottom:12 },
-  tileText: { fontSize: 24 },
+  gridWrap: { flexDirection: 'row', flexWrap: 'wrap', marginVertical: spacing.md },
+  tile: {
+    backgroundColor: basePalette.surfaceHighlight,
+    borderRadius: radii.lg,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    minWidth: 64,
+    alignItems: 'center',
+    marginRight: spacing.md,
+    marginBottom: spacing.md,
+  },
+  tileText: { fontSize: 24, color: basePalette.text },
 
-  btn: { backgroundColor:'#111', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12 },
-  btnOutline: { backgroundColor:'#fff', borderWidth:1, borderColor:'#111' },
-  btnText: { color:'#fff', fontWeight:'600' },
+  btn: {
+    backgroundColor: basePalette.primary,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.md,
+  },
+  btnOutline: { backgroundColor: basePalette.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: basePalette.primary },
+  btnText: { color: basePalette.surface, fontWeight: '600' },
 
-  card: { borderWidth:1, borderColor:'#eee', padding:12, borderRadius:16, marginTop:12, backgroundColor:'#fff' },
-  cardTitle: { fontWeight:'700', marginBottom:8, fontSize:16 },
-  lessonRow: { flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginVertical:6 },
-  lessonBox: { borderWidth:1, borderColor:'#eee', borderRadius:16, padding:16, marginVertical:12 },
+  card: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    padding: spacing.lg,
+    borderRadius: radii.lg,
+    marginTop: spacing.lg,
+    backgroundColor: basePalette.surface,
+  },
+  cardTitle: { fontWeight: '700', marginBottom: spacing.sm, fontSize: 16, color: basePalette.text },
+  lessonRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: spacing.sm },
+  lessonBox: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    marginVertical: spacing.lg,
+    backgroundColor: basePalette.surface,
+  },
 
-  audioBlock: { marginTop: 16, alignItems: 'center' },
-  audioCaption: { marginTop: 6, color: '#777', fontSize: 12 },
-  audioError: { marginTop: 6, color: '#b91c1c', textAlign: 'center' },
+  audioBlock: { marginTop: spacing.lg, alignItems: 'center' },
+  audioCaption: { marginTop: spacing.xs, color: basePalette.textSubtle, fontSize: 12 },
+  audioError: { marginTop: spacing.xs, color: basePalette.danger, textAlign: 'center' },
 
-  waveform: { flexDirection: 'row', alignItems: 'flex-end', height: 80, marginTop: 20, borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 12, paddingHorizontal: 8, backgroundColor: '#f8fafc' },
-  waveformBar: { width: 4, marginHorizontal: 1, borderRadius: 2, backgroundColor: '#0ea5e9' },
-  premiumNotice: { marginTop: 12, color: '#b45309' },
-  phonemeRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 8 },
-  phonemeSymbol: { width: 48, fontWeight: '700', color: '#111' },
-  phonemeAccuracy: { width: 60, color: '#0f172a', fontWeight: '600' },
-  phonemeTip: { flex: 1, color: '#475569' },
+  waveform: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    height: 80,
+    marginTop: spacing.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.sm,
+    backgroundColor: basePalette.surfaceMuted,
+  },
+  waveformBar: { width: 4, marginHorizontal: 1, borderRadius: 2, backgroundColor: basePalette.accent },
+  premiumNotice: { marginTop: spacing.md, color: basePalette.warning },
+  phonemeRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: spacing.sm },
+  phonemeSymbol: { width: 48, fontWeight: '700', color: basePalette.text },
+  phonemeAccuracy: { width: 60, color: basePalette.text, fontWeight: '600' },
+  phonemeTip: { flex: 1, color: basePalette.textSubtle },
 
-  stat: { borderWidth:1, borderColor:'#eee', padding:12, borderRadius:12, minWidth:90, alignItems:'center' },
-  statLabel: { fontSize:12, color:'#666' },
-  statValue: { fontSize:18, fontWeight:'700' },
+  stat: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    padding: spacing.lg,
+    borderRadius: radii.md,
+    minWidth: 90,
+    alignItems: 'center',
+    backgroundColor: basePalette.surface,
+  },
+  statLabel: { fontSize: 12, color: basePalette.textSubtle },
+  statValue: { fontSize: 18, fontWeight: '700', color: basePalette.text },
 
-  ratingRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
-  ratingChip: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12, marginRight: 8, marginBottom: 8, backgroundColor: '#fff' },
-  ratingChipActive: { backgroundColor: '#111827', borderColor: '#111827' },
-  ratingChipText: { fontWeight: '600', color: '#111827' },
-  ratingChipTextActive: { color: '#f9fafb' },
+  ratingRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.sm },
+  ratingChip: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    borderRadius: radii.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginRight: spacing.sm,
+    marginBottom: spacing.sm,
+    backgroundColor: basePalette.surface,
+  },
+  ratingChipActive: { backgroundColor: basePalette.primary, borderColor: basePalette.primary },
+  ratingChipText: { fontWeight: '600', color: basePalette.text },
+  ratingChipTextActive: { color: basePalette.surface },
 
-  optionChip: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 12, padding: 12, marginBottom: 8, backgroundColor: '#fff' },
-  optionChipActive: { backgroundColor: '#111827', borderColor: '#111827' },
-  optionChipLabel: { fontWeight: '600', color: '#111827' },
-  optionChipLabelActive: { color: '#f9fafb' },
-  optionChipHelper: { color: '#6b7280', fontSize: 12, marginTop: 4 },
-  optionChipHelperActive: { color: '#e5e7eb' },
-  sectionNote: { color: '#6b7280', marginTop: 4 },
+  optionChip: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: basePalette.surface,
+  },
+  optionChipActive: { backgroundColor: basePalette.primary, borderColor: basePalette.primary },
+  optionChipLabel: { fontWeight: '600', color: basePalette.text },
+  optionChipLabelActive: { color: basePalette.surface },
+  optionChipHelper: { color: basePalette.textSubtle, fontSize: 12, marginTop: spacing.xs },
+  optionChipHelperActive: { color: basePalette.surface },
+  sectionNote: { color: basePalette.textSubtle, marginTop: spacing.xs },
 
-  quizOption: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 12, padding: 12, marginBottom: 8, backgroundColor: '#fff' },
-  quizOptionCorrect: { borderColor: '#34d399', backgroundColor: '#ecfdf5' },
-  quizOptionWrong: { borderColor: '#f87171', backgroundColor: '#fef2f2' },
-  quizOptionText: { fontSize: 16, color: '#111827' },
+  quizOption: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: basePalette.surface,
+  },
+  quizOptionCorrect: { borderColor: basePalette.success, backgroundColor: 'rgba(22, 163, 74, 0.12)' },
+  quizOptionWrong: { borderColor: basePalette.danger, backgroundColor: 'rgba(220, 38, 38, 0.12)' },
+  quizOptionText: { fontSize: 16, color: basePalette.text },
 
-  tabBar: { flexDirection:'row', borderBottomWidth:1, borderColor:'#eee' },
-  tabBtn: { flex:1, paddingVertical:10, alignItems:'center' },
-  tabBtnActive: { borderBottomWidth:2, borderColor:'#111' },
-  tabText: { color:'#666' },
-  tabTextActive: { color:'#111', fontWeight:'700' },
+  tabBar: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderColor: basePalette.border },
+  tabBtn: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center' },
+  tabBtnActive: { borderBottomWidth: 2, borderColor: basePalette.primary },
+  tabText: { color: basePalette.textSubtle },
+  tabTextActive: { color: basePalette.primary, fontWeight: '700' },
 });
