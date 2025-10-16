@@ -20,9 +20,34 @@ import { backendClient } from './services/backendClient';
 import { analytics } from './services/analytics';
 import { usePurchases } from './services/purchases';
 
+const stringFromBuildValue = (value) => {
+  if (value == null) return '';
+  if (Array.isArray(value)) return value.join('');
+  return String(value);
+};
+
+const normalizeBuildValue = (value) => {
+  const raw = stringFromBuildValue(value);
+  const normalized = typeof raw.normalize === 'function' ? raw.normalize('NFC') : raw;
+  const lettersOnly = normalized.replace(/[^\p{L}]+/gu, '');
+  if (typeof lettersOnly.toLocaleLowerCase === 'function') {
+    return lettersOnly.toLocaleLowerCase();
+  }
+  if (typeof lettersOnly.toLowerCase === 'function') {
+    return lettersOnly.toLowerCase();
+  }
+  return lettersOnly;
+};
+
+const normalizedBuildLength = (value) => {
+  const normalized = normalizeBuildValue(value);
+  if (normalized.length) return normalized.length;
+  return stringFromBuildValue(value).length;
+};
+
 // Pure helper for tests and UI: check if picked pieces form target (exact order)
 export function isExactBuild(target, pickedArray) {
-  return pickedArray.join('') === (target || '');
+  return normalizeBuildValue(pickedArray) === normalizeBuildValue(target || '');
 }
 
 
@@ -1623,9 +1648,34 @@ const LessonScreen = ({ route }) => {
     setUsedIdx(new Set());
   };
 
+  const expectedBuildLength = useMemo(() => {
+    if (item?.type !== 'build') return 0;
+    const fromTarget = normalizedBuildLength(item?.target || '');
+    if (fromTarget) return fromTarget;
+    const pieceSource = Array.isArray(item?.requiredPieces) && item.requiredPieces.length
+      ? item.requiredPieces
+      : item?.pieces;
+    if (Array.isArray(pieceSource) && pieceSource.length) {
+      return normalizedBuildLength(pieceSource.join(''));
+    }
+    return 0;
+  }, [item?.type, item?.target, item?.pieces, item?.requiredPieces]);
+
+  const pickedBuildLength = useMemo(() => {
+    if (item?.type !== 'build') return 0;
+    return normalizedBuildLength(picked.join(''));
+  }, [item?.type, picked]);
+
   const canSubmit = item?.type === 'build'
-    ? picked.length === (item.target || '').length
+    ? expectedBuildLength > 0 && pickedBuildLength === expectedBuildLength
     : false;
+
+  const remainingPieces = Math.max(expectedBuildLength - pickedBuildLength, 0);
+  const buildButtonTitle = canSubmit
+    ? 'Submit'
+    : expectedBuildLength > 0
+      ? `Pick ${remainingPieces} more`
+      : 'Pick pieces';
 
   const handleSubmitBuild = () => {
     if (!canSubmit) return;
@@ -1768,7 +1818,7 @@ const LessonScreen = ({ route }) => {
 
             {/* Submit only when the length matches the target */}
             <Button
-              title={canSubmit ? 'Submit' : `Pick ${item.target.length - picked.length} more`}
+              title={buildButtonTitle}
               onPress={handleSubmitBuild}
               variant={canSubmit ? 'solid' : 'outline'}
               style={spacingStyles.mtSm}
@@ -2489,10 +2539,17 @@ function runSelfTests() {
   results.push({ name: 'Choice wrong', pass: choose('ሁ') === false });
 
   {
-  const target = 'ሰላም'; const picked = ['ሰ','ላ','ም'];
-  results.push({ name: 'Build exact match', pass: picked.join('') === target });
-  results.push({ name: 'Build wrong order', pass: ['ላ','ሰ','ም'].join('') !== target });
-}
+    const target = 'ሰላም';
+    const picked = ['ሰ', 'ላ', 'ም'];
+    results.push({ name: 'Build exact match', pass: isExactBuild(target, picked) });
+    results.push({ name: 'Build wrong order', pass: !isExactBuild(target, ['ላ', 'ሰ', 'ም']) });
+    const spacedTarget = 'ቡና እባክህ';
+    const spacedPicked = ['ቡ', 'ና', ' ', 'እ', 'ባ', 'ክ', 'ህ'];
+    results.push({ name: 'Build ignores spaces', pass: isExactBuild(spacedTarget, spacedPicked) });
+    const punctTarget = 'እንዴት ነሽ?';
+    const punctPicked = ['እ', 'ን', 'ዴ', 'ት', ' ', 'ነ', 'ሽ', '?'];
+    results.push({ name: 'Build handles punctuation', pass: isExactBuild(punctTarget, punctPicked) });
+  }
 
   return results;
 }
