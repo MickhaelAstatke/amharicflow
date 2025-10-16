@@ -1,0 +1,57 @@
+{
+  "id": "A1-Vocab-Greetings",
+  "title": "Vocabulary – Greetings and Introductions",
+  "description": "Learn essential greetings, polite phrases, and self-introduction vocabulary.",
+  "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Say Hello",
+      "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Vocab-Greetings:L1:I1",
+          "type": "learn",
+          "prompt": "Learn how to greet with ሰላም.",
+          "word": "ሰላም",
+          "latin": "selam",
+          "meaning": "peace / hello",
+          "distractors": [],
+          "localizations": { "en": "Learn the greeting selam.", "am": "የሰላም ሰላምታን ይማሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Vocab-Greetings:L1:I2",
+          "type": "learn",
+          "prompt": "Learn the polite phrase እንዴት ነህ?",
+          "word": "እንዴት ነህ?",
+          "latin": "endet näh?",
+          "meaning": "How are you? (to a male)",
+          "distractors": [],
+          "localizations": { "en": "Learn to say endet näh?", "am": "\u12A5\u1295\u1304\u1275 \u1290\u1205? በመለስ ይማሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Vocab-Greetings:L1:I3",
+          "type": "choice",
+          "prompt": "Which phrase means 'peace/hello'?",
+          "choices": ["ሰላም", "ጤና ይስጥልኝ", "እባክህ", "አዎ"],
+          "answer": "ሰላም",
+          "distractors": ["ጤና ይስጥልኝ", "እባክህ", "አዎ"],
+          "localizations": { "en": "Select the word that means hello.", "am": "ሰላምታ የሆነውን ቃል ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Vocab-Greetings:L1:I4",
+          "type": "build",
+          "prompt": "Arrange the phrase እንዴት ነሽ? (How are you? to a female).",
+          "target": "እንዴት ነሽ?",
+          "pieces": ["እንዴት", "ነሽ?", "ሰላም"],
+          "distractors": ["ሰላም"],
+          "localizations": { "en": "Build the question endet nesh?", "am": "\u12A5\u1295\u1304\u1275 \u1290\u123D? ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

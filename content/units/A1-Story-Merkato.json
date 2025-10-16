@@ -1,0 +1,67 @@
+{
+  "id": "A1-Story-Merkato",
+  "title": "Story – Morning at the Merkato",
+  "description": "Follow a short narrative through Addis Ababa's Merkato to apply vocabulary in context.",
+  "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Narrated Walk",
+      "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Story-Merkato:L1:I1",
+          "type": "learn",
+          "prompt": "Read the line እኔ በመርካቶ ላይ እግር እዞራለሁ.",
+          "text": "እኔ በመርካቶ ላይ እግር እዞራለሁ.",
+          "latin": "ənä bäMärkato lay əgər əzoralähu.",
+          "meaning": "I stroll through the Merkato.",
+          "distractors": [],
+          "localizations": { "en": "I stroll through the Merkato.", "am": "እኔ በመርካቶ ላይ እግር እዞራለሁ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Story-Merkato:L1:I2",
+          "type": "choice",
+          "prompt": "What is the narrator doing?",
+          "choices": ["ማልማት", "እዞራለሁ", "እበላለሁ", "እመላለሳለሁ"],
+          "answer": "እዞራለሁ",
+          "distractors": ["ማልማት", "እበላለሁ", "እመላለሳለሁ"],
+          "localizations": { "en": "Choose 'I stroll'.", "am": "የእዞራለሁን እሴት ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Story-Merkato:L1:I3",
+          "type": "learn",
+          "prompt": "Read the line ከቤት ብር እያመጣሁ ቡና እገዛለሁ.",
+          "text": "ከቤት ብር እያመጣሁ ቡና እገዛለሁ.",
+          "latin": "käbēt bər əyamätʼahu buna ǝgəzalähu.",
+          "meaning": "I bring money from home to buy coffee.",
+          "distractors": [],
+          "localizations": { "en": "I bring money from home to buy coffee.", "am": "ከቤት ብር እያመጣሁ ቡና እገዛለሁ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Story-Merkato:L1:I4",
+          "type": "choice",
+          "prompt": "What does the narrator buy?",
+          "choices": ["እንጀራ", "ቡና", "ልብስ", "መጽሐፍ"],
+          "answer": "ቡና",
+          "distractors": ["እንጀራ", "ልብስ", "መጽሐፍ"],
+          "localizations": { "en": "Select coffee.", "am": "ቡናን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Story-Merkato:L1:I5",
+          "type": "build",
+          "prompt": "Arrange the summary sentence እኔ ቡና እገዛለሁ.",
+          "target": "እኔ ቡና እገዛለሁ",
+          "pieces": ["እኔ", "ቡና", "እገዛለሁ", "መርካቶ"],
+          "distractors": ["መርካቶ"],
+          "localizations": { "en": "Build the sentence I buy coffee.", "am": "እኔ ቡና እገዛለሁን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

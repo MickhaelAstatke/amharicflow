@@ -1,0 +1,68 @@
+{
+  "id": "A1-Fidel-HA",
+  "title": "Fidel Basics 1 – ሀ series",
+  "description": "Master the foundational ሀ-series characters and their core pronunciations.",
+  "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Meet ሀ-series",
+      "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Fidel-HA:L1:I1",
+          "type": "learn",
+          "prompt": "Listen and repeat the fidel letter ሀ.",
+          "char": "ሀ",
+          "latin": "hä",
+          "meaning": "h as in hat",
+          "distractors": [],
+          "localizations": { "en": "Learn the fidel letter hä.", "am": "የሀ ፊደልን ይማሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-HA:L1:I2",
+          "type": "learn",
+          "prompt": "Study the fidel letter ሁ and its vowel sound.",
+          "char": "ሁ",
+          "latin": "hu",
+          "meaning": "hoo sound",
+          "distractors": [],
+          "localizations": { "en": "Meet the syllable hu.", "am": "የሁ ድምጽን ይማሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-HA:L1:I3",
+          "type": "learn",
+          "prompt": "Study the fidel letter ሂ and compare it to ሀ.",
+          "char": "ሂ",
+          "latin": "hi",
+          "meaning": "hee sound",
+          "distractors": [],
+          "localizations": { "en": "Learn the letter hi.", "am": "የሂ ፊደልን ይወቁ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-HA:L1:I4",
+          "type": "choice",
+          "prompt": "Which character matches the sound hä?",
+          "choices": ["ሀ", "ሁ", "ሂ", "ሃ"],
+          "answer": "ሀ",
+          "distractors": ["ሁ", "ሂ", "ሃ"],
+          "localizations": { "en": "Select the fidel letter hä.", "am": "የhä ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-HA:L1:I5",
+          "type": "build",
+          "prompt": "Arrange the syllables to build ሰላም (selam).",
+          "target": "ሰላም",
+          "pieces": ["ሰ", "ላ", "ም", "ሀ"],
+          "distractors": ["ሀ"],
+          "localizations": { "en": "Build the word selam.", "am": "ሰላምን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

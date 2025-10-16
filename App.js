@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, FlatList, StyleSheet, SafeAreaView, Alert, ScrollView } from 'react-native';
-import A1 from './content/A1-Fidel-HA.json';
-const CONTENT = { units: [A1] };
+import { contentManifest, loadContent } from './content';
 
 // Pure helper for tests and UI: check if picked pieces form target (exact order)
 export function isExactBuild(target, pickedArray) {
@@ -116,6 +115,30 @@ const useAppState = () => {
 
 const AppContext = React.createContext(null);
 
+const ContentContext = React.createContext({ status: 'loading', units: [], manifest: contentManifest, error: null });
+
+const useContentState = () => {
+  const [state, setState] = useState({ status: 'loading', units: [], manifest: contentManifest, error: null });
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const units = await loadContent();
+        if (!alive) return;
+        setState({ status: 'ready', units, manifest: contentManifest, error: null });
+      } catch (error) {
+        console.error('Failed to load content manifest', error);
+        if (!alive) return;
+        setState((prev) => ({ ...prev, status: 'error', error }));
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  return state;
+};
+
 // ------------------ UI atoms ------------------
 const Tile = ({ children, onPress, locked }) => (
   <TouchableOpacity disabled={locked} onPress={onPress} style={[styles.tile, locked && { opacity: 0.5 }]}>
@@ -123,11 +146,18 @@ const Tile = ({ children, onPress, locked }) => (
   </TouchableOpacity>
 );
 
-const Button = ({ title, onPress, variant = 'solid', style }) => (
-  <TouchableOpacity onPress={onPress} style={[styles.btn, variant === 'outline' && styles.btnOutline, style]}>
-    <Text style={[styles.btnText, variant==='outline' && { color: '#111' }]}>{title}</Text>
-  </TouchableOpacity>
-);
+const Button = ({ title, onPress, variant = 'solid', style, locked, disabled }) => {
+  const isDisabled = locked || disabled;
+  return (
+    <TouchableOpacity
+      onPress={isDisabled ? undefined : onPress}
+      disabled={isDisabled}
+      style={[styles.btn, variant === 'outline' && styles.btnOutline, isDisabled && { opacity: 0.5 }, style]}
+    >
+      <Text style={[styles.btnText, variant==='outline' && { color: '#111' }]}>{title}</Text>
+    </TouchableOpacity>
+  );
+};
 
 const Stat = ({ label, value }) => (
   <View style={styles.stat}>
@@ -152,6 +182,13 @@ const TabBar = ({ current, onChange }) => (
 // ------------------ Screens ------------------
 const HomeScreen = ({ go }) => {
   const { xp, streak } = React.useContext(AppContext);
+  const { units, status } = React.useContext(ContentContext);
+  const activeUnit = units[0];
+  const activeLesson = activeUnit?.lessons?.[0];
+  const previewItems = activeLesson?.items?.slice(0, 6) || [];
+  const continueRoute = activeUnit && activeLesson
+    ? { unitId: activeUnit.id, lessonId: activeLesson.id }
+    : null;
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>AmharicFlow</Text>
@@ -165,12 +202,18 @@ const HomeScreen = ({ go }) => {
 
       <Text style={[styles.h2,{marginTop:20}]}>Today's Path</Text>
       <View style={styles.gridWrap}>
-        {['ሀ','ሁ','ሂ','ሃ','ሄ','ህ'].map((c,i) => (
-          <Tile key={i}>{c}</Tile>
-        ))}
+        {status !== 'ready' && <Text style={{ color: '#666' }}>Loading lessons…</Text>}
+        {status === 'ready' && previewItems.map((item) => {
+          const label = item.char || item.word || item.text || item.target || '—';
+          return <Tile key={item.id}>{label.replace(/\s+.*/, '')}</Tile>;
+        })}
       </View>
       <View style={styles.rowLeft}>
-        <Button title="Continue Lesson" onPress={() => go('Lesson', { unitId: 'A1-Fidel-HA', lessonId: 'L1' })} />
+        <Button
+          title="Continue Lesson"
+          onPress={() => continueRoute ? go('Lesson', continueRoute) : null}
+          locked={!continueRoute}
+        />
         <Button title="Quick Tips" onPress={() => go('Learn')} variant='outline' style={{marginLeft:12}} />
       </View>
     </ScrollView>
@@ -178,24 +221,57 @@ const HomeScreen = ({ go }) => {
 };
 
 const LearnScreen = ({ go }) => {
+  const { units, status } = React.useContext(ContentContext);
+  const [page, setPage] = useState(0);
+  const unitsPerPage = 3;
+  useEffect(() => { setPage(0); }, [units.length]);
+
+  const totalPages = Math.max(1, Math.ceil((units.length || 1) / unitsPerPage));
+  const start = page * unitsPerPage;
+  const visibleUnits = units.slice(start, start + unitsPerPage);
+
   return (
     <SafeAreaView style={styles.containerPad}>
       <Text style={styles.h2}>Units</Text>
-      <FlatList
-        data={CONTENT.units}
-        keyExtractor={(u) => u.id}
-        renderItem={({item}) => (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{item.title}</Text>
-            {item.lessons.map((L) => (
-              <View key={L.id} style={styles.lessonRow}>
-                <Text style={{flex:1}}>{L.title}</Text>
-                <Button title="Start" onPress={() => go('Lesson', { unitId: item.id, lessonId: L.id })} />
+      {status !== 'ready' && <Text style={{ color: '#666', marginTop: 12 }}>Loading course content…</Text>}
+      {status === 'ready' && (
+        <>
+          <FlatList
+            data={visibleUnits}
+            keyExtractor={(u) => u.id}
+            renderItem={({ item }) => (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{item.title}</Text>
+                <Text style={{ color: '#666', marginBottom: 8 }}>{item.description}</Text>
+                <Text style={{ color: '#888', marginBottom: 8 }}>
+                  {item.metadata?.cefr || '—'} · {item.metadata?.difficulty || '—'} · ages {item.metadata?.ageRange || '—'}
+                </Text>
+                {item.lessons.map((lesson) => (
+                  <View key={lesson.id} style={styles.lessonRow}>
+                    <Text style={{ flex: 1 }}>{lesson.title}</Text>
+                    <Button title="Start" onPress={() => go('Lesson', { unitId: item.id, lessonId: lesson.id })} />
+                  </View>
+                ))}
               </View>
-            ))}
+            )}
+          />
+          <View style={[styles.rowBetween, { marginTop: 16 }]}>
+            <Button
+              title="Prev"
+              variant="outline"
+              disabled={page === 0}
+              onPress={() => setPage((p) => Math.max(0, p - 1))}
+            />
+            <Text style={{ color: '#666' }}>Page {page + 1} of {totalPages}</Text>
+            <Button
+              title="Next"
+              variant="outline"
+              disabled={page >= totalPages - 1}
+              onPress={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            />
           </View>
-        )}
-      />
+        </>
+      )}
     </SafeAreaView>
   );
 };
@@ -203,13 +279,27 @@ const LearnScreen = ({ go }) => {
 const LessonScreen = ({ route }) => {
   const { unitId, lessonId } = route || {};
   const { awardXp, addToReview } = React.useContext(AppContext);
+  const { units, status } = React.useContext(ContentContext);
 
-  // Resolve the lesson content
-  const unit = CONTENT.units.find(u => u.id === unitId) || CONTENT.units[0];
-  const lesson = unit.lessons.find(l => l.id === lessonId) || unit.lessons[0];
+  const unit = units.find((u) => u.id === unitId) || units[0];
+  const lessons = unit?.lessons || [];
+  const [lessonIndex, setLessonIndex] = useState(() => {
+    if (!lessons.length) return 0;
+    const idx = lessons.findIndex((l) => l.id === lessonId);
+    return idx >= 0 ? idx : 0;
+  });
+
+  useEffect(() => {
+    if (!lessons.length) return;
+    const idx = lessons.findIndex((l) => l.id === lessonId);
+    setLessonIndex(idx >= 0 ? idx : 0);
+  }, [unit?.id, lessonId, lessons]);
+
+  const lesson = lessons[lessonIndex] || lessons[0];
 
   const [index, setIndex] = useState(0);
-  const item = lesson.items[index];
+  useEffect(() => { setIndex(0); }, [lessonIndex, unit?.id]);
+  const item = lesson?.items?.[index];
 
   // ---- Build-the-word state (only used when item.type === 'build') ----
   const [picked, setPicked] = useState([]);          // the characters chosen in order
@@ -219,11 +309,34 @@ const LessonScreen = ({ route }) => {
     // Reset build state whenever the item changes
     setPicked([]);
     setUsedIdx(new Set());
-  }, [index]);
+  }, [index, lessonIndex, unit?.id]);
+
+  if (status !== 'ready') {
+    return (
+      <SafeAreaView style={styles.containerPad}>
+        <Text style={styles.h2}>Lesson</Text>
+        <Text style={{ color: '#666', marginTop: 12 }}>Loading lesson data…</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (!unit || !lesson) {
+    return (
+      <SafeAreaView style={styles.containerPad}>
+        <Text style={styles.h2}>Lesson</Text>
+        <Text style={{ color: '#666', marginTop: 12 }}>No lesson selected. Choose one from Learn.</Text>
+      </SafeAreaView>
+    );
+  }
 
   const next = () => {
     if (index < lesson.items.length - 1) {
       setIndex(index + 1);
+    } else if (lessonIndex < lessons.length - 1) {
+      const nextLesson = lessonIndex + 1;
+      setLessonIndex(nextLesson);
+      setIndex(0);
+      Alert.alert('Lesson complete', 'Moving to the next lesson.');
     } else {
       Alert.alert('Lesson complete', 'Nice! +30 XP');
     }
@@ -289,7 +402,30 @@ const LessonScreen = ({ route }) => {
   // ---------------- UI ----------------
   return (
     <SafeAreaView style={styles.containerPad}>
-      <Text style={styles.h2}>{unit.title} · {lesson.title}</Text>
+      <Text style={styles.h2}>{unit.title}</Text>
+      <View style={[styles.rowBetween, { marginTop: 8, alignItems: 'center' }]}>
+        <Button
+          title="Prev Lesson"
+          variant="outline"
+          disabled={lessonIndex === 0}
+          onPress={() => {
+            if (lessonIndex === 0) return;
+            setLessonIndex((idx) => Math.max(0, idx - 1));
+            setIndex(0);
+          }}
+        />
+        <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600' }}>{lesson.title}</Text>
+        <Button
+          title="Next Lesson"
+          variant="outline"
+          disabled={lessonIndex >= lessons.length - 1}
+          onPress={() => {
+            if (lessonIndex >= lessons.length - 1) return;
+            setLessonIndex((idx) => Math.min(lessons.length - 1, idx + 1));
+            setIndex(0);
+          }}
+        />
+      </View>
 
       <View style={styles.lessonBox}>
         {/* LEARN */}
@@ -371,7 +507,7 @@ const LessonScreen = ({ route }) => {
       </View>
 
       <Text style={{ textAlign: 'center', color: '#888' }}>
-        Item {index + 1} / {lesson.items.length}
+        Item {index + 1} / {lesson.items.length} · Lesson {lessonIndex + 1} / {lessons.length}
       </Text>
     </SafeAreaView>
   );
@@ -500,8 +636,18 @@ const TestsScreen = () => {
 // ------------------ App Shell ------------------
 export default function App() {
   const appState = useAppState();
+  const contentState = useContentState();
   const [tab, setTab] = useState('Home');
-  const [route, setRoute] = useState({ unitId: 'A1-Fidel-HA', lessonId: 'L1' });
+  const [route, setRoute] = useState(null);
+
+  useEffect(() => {
+    if (route || contentState.status !== 'ready') return;
+    const firstUnit = contentState.units[0];
+    const firstLesson = firstUnit?.lessons?.[0];
+    if (firstUnit && firstLesson) {
+      setRoute({ unitId: firstUnit.id, lessonId: firstLesson.id });
+    }
+  }, [route, contentState.status, contentState.units]);
 
   const go = (nextTab, params) => {
     if (params) setRoute(params);
@@ -510,16 +656,18 @@ export default function App() {
 
   return (
     <AppContext.Provider value={appState}>
-      <SafeAreaView style={{flex:1, backgroundColor:'#fff'}}>
-        <TabBar current={tab} onChange={setTab} />
-        {tab === 'Home' && <HomeScreen go={go} />}
-        {tab === 'Learn' && <LearnScreen go={go} />}
-        {tab === 'Lesson' && <LessonScreen route={route} />}
-        {tab === 'Review' && <ReviewScreen />}
-        {tab === 'Speak' && <SpeakScreen />}
-        {tab === 'Profile' && <ProfileScreen />}
-        {tab === 'Tests' && <TestsScreen />}
-      </SafeAreaView>
+      <ContentContext.Provider value={contentState}>
+        <SafeAreaView style={{flex:1, backgroundColor:'#fff'}}>
+          <TabBar current={tab} onChange={setTab} />
+          {tab === 'Home' && <HomeScreen go={go} />}
+          {tab === 'Learn' && <LearnScreen go={go} />}
+          {tab === 'Lesson' && <LessonScreen route={route} />}
+          {tab === 'Review' && <ReviewScreen />}
+          {tab === 'Speak' && <SpeakScreen />}
+          {tab === 'Profile' && <ProfileScreen />}
+          {tab === 'Tests' && <TestsScreen />}
+        </SafeAreaView>
+      </ContentContext.Provider>
     </AppContext.Provider>
   );
 }

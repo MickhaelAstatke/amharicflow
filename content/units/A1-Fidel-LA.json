@@ -1,0 +1,67 @@
+{
+  "id": "A1-Fidel-LA",
+  "title": "Fidel Basics 2 – ለ series",
+  "description": "Continue the fidel journey with the ለ family and handwriting tips.",
+  "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Meet ለ-series",
+      "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Fidel-LA:L1:I1",
+          "type": "learn",
+          "prompt": "Observe the stroke order for ለ.",
+          "char": "ለ",
+          "latin": "lä",
+          "meaning": "l as in lake",
+          "distractors": [],
+          "localizations": { "en": "Learn the fidel letter lä.", "am": "የለ ፊደልን ይመልከቱ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-LA:L1:I2",
+          "type": "learn",
+          "prompt": "Practice saying ሉ with long vowel u.",
+          "char": "ሉ",
+          "latin": "lu",
+          "meaning": "loo sound",
+          "distractors": [],
+          "localizations": { "en": "Practice the syllable lu.", "am": "ሉ ድምጽን ይድገሙ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-LA:L1:I3",
+          "type": "choice",
+          "prompt": "Select the character pronounced lä.",
+          "choices": ["ለ", "ሉ", "ሊ", "ላ"],
+          "answer": "ለ",
+          "distractors": ["ሉ", "ሊ", "ላ"],
+          "localizations": { "en": "Choose the fidel letter lä.", "am": "የlä ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-LA:L1:I4",
+          "type": "choice",
+          "prompt": "Which character reads li?",
+          "choices": ["ሉ", "ሊ", "ላ", "ሌ"],
+          "answer": "ሊ",
+          "distractors": ["ሉ", "ላ", "ሌ"],
+          "localizations": { "en": "Spot the letter li.", "am": "የli ፊደልን ይገናኙ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-LA:L1:I5",
+          "type": "build",
+          "prompt": "Build the word ልብ (heart).",
+          "target": "ልብ",
+          "pieces": ["ል", "ብ", "ለ"],
+          "distractors": ["ለ"],
+          "localizations": { "en": "Assemble the word lib.", "am": "ልብን ይሰሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

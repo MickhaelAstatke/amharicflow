@@ -1,0 +1,67 @@
+{
+  "id": "A1-Fidel-MA",
+  "title": "Fidel Basics 3 – መ series",
+  "description": "Explore the nasal መ family with reading drills and handwriting cues.",
+  "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Meet መ-series",
+      "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Fidel-MA:L1:I1",
+          "type": "learn",
+          "prompt": "Trace and read the fidel letter መ.",
+          "char": "መ",
+          "latin": "mä",
+          "meaning": "m as in mom",
+          "distractors": [],
+          "localizations": { "en": "Learn the fidel letter mä.", "am": "የመ ፊደልን ይመልከቱ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-MA:L1:I2",
+          "type": "learn",
+          "prompt": "Repeat the syllable mu with rounded lips.",
+          "char": "ሙ",
+          "latin": "mu",
+          "meaning": "moo sound",
+          "distractors": [],
+          "localizations": { "en": "Practice saying mu.", "am": "ሙን ይናገሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-MA:L1:I3",
+          "type": "choice",
+          "prompt": "Select the character for mä.",
+          "choices": ["መ", "ሙ", "ሚ", "ማ"],
+          "answer": "መ",
+          "distractors": ["ሙ", "ሚ", "ማ"],
+          "localizations": { "en": "Choose the fidel letter mä.", "am": "የmä ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-MA:L1:I4",
+          "type": "choice",
+          "prompt": "Which syllable reads mi?",
+          "choices": ["ሙ", "ሚ", "ማ", "ሜ"],
+          "answer": "ሚ",
+          "distractors": ["ሙ", "ማ", "ሜ"],
+          "localizations": { "en": "Identify the syllable mi.", "am": "የmi ቃልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-MA:L1:I5",
+          "type": "build",
+          "prompt": "Arrange syllables to make ማር (honey).",
+          "target": "ማር",
+          "pieces": ["ማ", "ር", "ሙ"],
+          "distractors": ["ሙ"],
+          "localizations": { "en": "Build the word mar.", "am": "ማርን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

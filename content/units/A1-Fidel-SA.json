@@ -1,0 +1,67 @@
+{
+  "id": "A1-Fidel-SA",
+  "title": "Fidel Basics 4 – ሰ series",
+  "description": "Internalize the sibilant ሰ family with listening drills and reading practice.",
+  "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Meet ሰ-series",
+      "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Fidel-SA:L1:I1",
+          "type": "learn",
+          "prompt": "Hear the crisp sound of ሰ.",
+          "char": "ሰ",
+          "latin": "sä",
+          "meaning": "s as in sun",
+          "distractors": [],
+          "localizations": { "en": "Learn the fidel letter sä.", "am": "የሰ ፊደልን ይሰሙ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-SA:L1:I2",
+          "type": "learn",
+          "prompt": "Repeat the syllable su with a smile.",
+          "char": "ሱ",
+          "latin": "su",
+          "meaning": "soo sound",
+          "distractors": [],
+          "localizations": { "en": "Practice the syllable su.", "am": "ሱን ይናገሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-SA:L1:I3",
+          "type": "choice",
+          "prompt": "Select the character pronounced sä.",
+          "choices": ["ሰ", "ሱ", "ሲ", "ሳ"],
+          "answer": "ሰ",
+          "distractors": ["ሱ", "ሲ", "ሳ"],
+          "localizations": { "en": "Choose the fidel letter sä.", "am": "የsä ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-SA:L1:I4",
+          "type": "choice",
+          "prompt": "Which syllable reads se?",
+          "choices": ["ሱ", "ሲ", "ሳ", "ሴ"],
+          "answer": "ሴ",
+          "distractors": ["ሱ", "ሲ", "ሳ"],
+          "localizations": { "en": "Identify the syllable se.", "am": "የse ቃልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Fidel-SA:L1:I5",
+          "type": "build",
+          "prompt": "Form the greeting ሰላም (peace).",
+          "target": "ሰላም",
+          "pieces": ["ሰ", "ላ", "ም", "ሱ"],
+          "distractors": ["ሱ"],
+          "localizations": { "en": "Assemble the word selam.", "am": "ሰላምን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}

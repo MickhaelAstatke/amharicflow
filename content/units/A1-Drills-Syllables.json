@@ -1,0 +1,55 @@
+{
+  "id": "A1-Drills-Syllables",
+  "title": "Syllabary Drills – Mixed Review",
+  "description": "Blend fidel rows for speed reading and recognition drills.",
+  "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Speed Match",
+      "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+      "items": [
+        {
+          "id": "A1-Drills-Syllables:L1:I1",
+          "type": "choice",
+          "prompt": "Match the audio 'mä' to the correct fidel.",
+          "choices": ["መ", "ማ", "ሚ", "ሀ"],
+          "answer": "መ",
+          "distractors": ["ማ", "ሚ", "ሀ"],
+          "localizations": { "en": "Select the character for mä.", "am": "የmä ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Drills-Syllables:L1:I2",
+          "type": "choice",
+          "prompt": "Identify the fidel for 'sä'.",
+          "choices": ["ሰ", "ሱ", "ሳ", "ስ"],
+          "answer": "ሰ",
+          "distractors": ["ሱ", "ሳ", "ስ"],
+          "localizations": { "en": "Choose the character sä.", "am": "የsä ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Drills-Syllables:L1:I3",
+          "type": "build",
+          "prompt": "Build the word ልማድ (habit).",
+          "target": "ልማድ",
+          "pieces": ["ል", "ማ", "ድ", "ሰ"],
+          "distractors": ["ሰ"],
+          "localizations": { "en": "Assemble the word ləmad.", "am": "ልማድን ያቀናብሩ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        },
+        {
+          "id": "A1-Drills-Syllables:L1:I4",
+          "type": "choice",
+          "prompt": "Which fidel reads 'nu'?",
+          "choices": ["ነ", "ኑ", "ኒ", "ና"],
+          "answer": "ኑ",
+          "distractors": ["ነ", "ኒ", "ና"],
+          "localizations": { "en": "Pick the syllable nu.", "am": "የnu ፊደልን ይምረጡ." },
+          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+        }
+      ]
+    }
+  ]
+}
