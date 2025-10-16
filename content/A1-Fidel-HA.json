@@ -1,0 +1,16 @@
+{
+  "id": "A1-Fidel-HA",
+  "title": "Fidel Basics 1 – ሀ series",
+  "lessons": [{
+    "id": "L1",
+    "title": "Meet ሀ-series",
+    "items": [
+      { "type": "learn", "char": "ሀ", "latin": "hä" },
+      { "type": "learn", "char": "ሁ", "latin": "hu" },
+      { "type": "learn", "char": "ሂ", "latin": "hi" },
+      { "type": "choice", "prompt": "Select ሀ", "choices": ["ሀ","ሁ","ሂ","ሃ"], "answer": "ሀ" },
+      { "type": "choice", "prompt": "Select ሁ", "choices": ["ሀ","ሁ","ሂ","ሃ"], "answer": "ሁ" },
+      { "type": "build", "target": "ሰላም", "pieces": ["ሰ","ላ","ም","ሀ"] }
+    ]
+  }]
+}
