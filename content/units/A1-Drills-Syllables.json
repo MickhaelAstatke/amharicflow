@@ -2,54 +2,194 @@
   "id": "A1-Drills-Syllables",
   "title": "Syllabary Drills – Mixed Review",
   "description": "Blend fidel rows for speed reading and recognition drills.",
-  "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "10+",
+    "cefr": "A1",
+    "goals": [
+      "alphabet",
+      "practice"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Speed Match",
-      "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "10+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Drills-Syllables:L1:I1",
           "type": "choice",
           "prompt": "Match the audio 'mä' to the correct fidel.",
-          "choices": ["መ", "ማ", "ሚ", "ሀ"],
+          "choices": [
+            "መ",
+            "ማ",
+            "ሚ",
+            "ሀ"
+          ],
           "answer": "መ",
-          "distractors": ["ማ", "ሚ", "ሀ"],
-          "localizations": { "en": "Select the character for mä.", "am": "የmä ፊደልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "distractors": [
+            "ማ",
+            "ሚ",
+            "ሀ"
+          ],
+          "localizations": {
+            "en": "Select the character for mä.",
+            "am": "የmä ፊደልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Drills-Syllables:L1:I2",
           "type": "choice",
           "prompt": "Identify the fidel for 'sä'.",
-          "choices": ["ሰ", "ሱ", "ሳ", "ስ"],
+          "choices": [
+            "ሰ",
+            "ሱ",
+            "ሳ",
+            "ስ"
+          ],
           "answer": "ሰ",
-          "distractors": ["ሱ", "ሳ", "ስ"],
-          "localizations": { "en": "Choose the character sä.", "am": "የsä ፊደልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "distractors": [
+            "ሱ",
+            "ሳ",
+            "ስ"
+          ],
+          "localizations": {
+            "en": "Choose the character sä.",
+            "am": "የsä ፊደልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Drills-Syllables:L1:I3",
           "type": "build",
           "prompt": "Build the word ልማድ (habit).",
           "target": "ልማድ",
-          "pieces": ["ል", "ማ", "ድ", "ሰ"],
-          "distractors": ["ሰ"],
-          "localizations": { "en": "Assemble the word ləmad.", "am": "ልማድን ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "pieces": [
+            "ል",
+            "ማ",
+            "ድ",
+            "ሰ"
+          ],
+          "distractors": [
+            "ሰ"
+          ],
+          "localizations": {
+            "en": "Assemble the word ləmad.",
+            "am": "ልማድን ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         },
         {
           "id": "A1-Drills-Syllables:L1:I4",
           "type": "choice",
           "prompt": "Which fidel reads 'nu'?",
-          "choices": ["ነ", "ኑ", "ኒ", "ና"],
+          "choices": [
+            "ነ",
+            "ኑ",
+            "ኒ",
+            "ና"
+          ],
           "answer": "ኑ",
-          "distractors": ["ነ", "ኒ", "ና"],
-          "localizations": { "en": "Pick the syllable nu.", "am": "የnu ፊደልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" }
+          "distractors": [
+            "ነ",
+            "ኒ",
+            "ና"
+          ],
+          "localizations": {
+            "en": "Pick the syllable nu.",
+            "am": "የnu ፊደልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "10+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "10+",
+              "min": 10
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Speed Match together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Speed Match”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "10+",
+          "min": 10
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "10+",
+      "min": 10
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "alphabet",
+      "practice"
+    ]
+  }
 }

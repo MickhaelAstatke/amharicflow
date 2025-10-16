@@ -2,12 +2,24 @@
   "id": "A1-Story-Merkato",
   "title": "Story – Morning at the Merkato",
   "description": "Follow a short narrative through Addis Ababa's Merkato to apply vocabulary in context.",
-  "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "12+",
+    "cefr": "A1",
+    "goals": [
+      "culture",
+      "listening"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Narrated Walk",
-      "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Story-Merkato:L1:I1",
@@ -16,20 +28,68 @@
           "text": "እኔ በመርካቶ ላይ እግር እዞራለሁ.",
           "latin": "ənä bäMärkato lay əgər əzoralähu.",
           "meaning": "I stroll through the Merkato.",
-          "audio": { "uri": "https://audio.amharicflow.app/stories/merkato-line1.m4a", "label": "Narration — እኔ በመርካቶ ላይ..." },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/stories/merkato-line1.m4a",
+            "label": "Narration — እኔ በመርካቶ ላይ..."
+          },
           "distractors": [],
-          "localizations": { "en": "I stroll through the Merkato.", "am": "እኔ በመርካቶ ላይ እግር እዞራለሁ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "I stroll through the Merkato.",
+            "am": "እኔ በመርካቶ ላይ እግር እዞራለሁ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Story-Merkato:L1:I2",
           "type": "choice",
           "prompt": "What is the narrator doing?",
-          "choices": ["ማልማት", "እዞራለሁ", "እበላለሁ", "እመላለሳለሁ"],
+          "choices": [
+            "ማልማት",
+            "እዞራለሁ",
+            "እበላለሁ",
+            "እመላለሳለሁ"
+          ],
           "answer": "እዞራለሁ",
-          "distractors": ["ማልማት", "እበላለሁ", "እመላለሳለሁ"],
-          "localizations": { "en": "Choose 'I stroll'.", "am": "የእዞራለሁን እሴት ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "distractors": [
+            "ማልማት",
+            "እበላለሁ",
+            "እመላለሳለሁ"
+          ],
+          "localizations": {
+            "en": "Choose 'I stroll'.",
+            "am": "የእዞራለሁን እሴት ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Story-Merkato:L1:I3",
@@ -38,32 +98,127 @@
           "text": "ከቤት ብር እያመጣሁ ቡና እገዛለሁ.",
           "latin": "käbēt bər əyamätʼahu buna ǝgəzalähu.",
           "meaning": "I bring money from home to buy coffee.",
-          "audio": { "uri": "https://audio.amharicflow.app/stories/merkato-line2.m4a", "label": "Narration — ከቤት ብር እያመጣሁ..." },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/stories/merkato-line2.m4a",
+            "label": "Narration — ከቤት ብር እያመጣሁ..."
+          },
           "distractors": [],
-          "localizations": { "en": "I bring money from home to buy coffee.", "am": "ከቤት ብር እያመጣሁ ቡና እገዛለሁ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "localizations": {
+            "en": "I bring money from home to buy coffee.",
+            "am": "ከቤት ብር እያመጣሁ ቡና እገዛለሁ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Story-Merkato:L1:I4",
           "type": "choice",
           "prompt": "What does the narrator buy?",
-          "choices": ["እንጀራ", "ቡና", "ልብስ", "መጽሐፍ"],
+          "choices": [
+            "እንጀራ",
+            "ቡና",
+            "ልብስ",
+            "መጽሐፍ"
+          ],
           "answer": "ቡና",
-          "distractors": ["እንጀራ", "ልብስ", "መጽሐፍ"],
-          "localizations": { "en": "Select coffee.", "am": "ቡናን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "distractors": [
+            "እንጀራ",
+            "ልብስ",
+            "መጽሐፍ"
+          ],
+          "localizations": {
+            "en": "Select coffee.",
+            "am": "ቡናን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Story-Merkato:L1:I5",
           "type": "build",
           "prompt": "Arrange the summary sentence እኔ ቡና እገዛለሁ.",
           "target": "እኔ ቡና እገዛለሁ",
-          "pieces": ["እኔ", "ቡና", "እገዛለሁ", "መርካቶ"],
-          "distractors": ["መርካቶ"],
-          "localizations": { "en": "Build the sentence I buy coffee.", "am": "እኔ ቡና እገዛለሁን ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
+          "pieces": [
+            "እኔ",
+            "ቡና",
+            "እገዛለሁ",
+            "መርካቶ"
+          ],
+          "distractors": [
+            "መርካቶ"
+          ],
+          "localizations": {
+            "en": "Build the sentence I buy coffee.",
+            "am": "እኔ ቡና እገዛለሁን ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "12+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Narrated Walk together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Narrated Walk”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "12+",
+          "min": 12
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "12+",
+      "min": 12
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "culture",
+      "listening"
+    ]
+  }
 }

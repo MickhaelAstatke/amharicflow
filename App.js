@@ -23,6 +23,9 @@ try {
 const toJSON = (v) => {
   try { return JSON.stringify(v); } catch { return null; }
 };
+
+const PROFILE_SYNC_URL = process.env?.EXPO_PUBLIC_PROFILE_SYNC_URL || process.env?.PROFILE_SYNC_URL || null;
+const PROFILE_SYNC_TOKEN = process.env?.EXPO_PUBLIC_PROFILE_SYNC_TOKEN || process.env?.PROFILE_SYNC_TOKEN || null;
 const fromJSON = (v, fallback) => {
   try { return v != null ? JSON.parse(v) : fallback; } catch { return fallback; }
 };
@@ -136,7 +139,153 @@ const generateUnitQuestions = (unit) => {
   return questions.slice(0, 15);
 };
 
-function scheduleCard(card = {}, quality /* 0..5 */) {
+const AGE_GROUP_RULES = {
+  kid: { label: 'Ages 7-11', min: 6, max: 12, itemPreference: ['build', 'choice', 'learn'] },
+  teen: { label: 'Ages 12-17', min: 12, max: 18, itemPreference: ['choice', 'learn', 'build'] },
+  adult: { label: 'Adults 18+', min: 18, max: 120, itemPreference: ['learn', 'choice', 'build'] },
+};
+
+const difficultyOrder = { beginner: 0, intermediate: 1, advanced: 2 };
+
+const parseRecommendedAgeMin = (age) => {
+  if (!age) return 0;
+  if (typeof age === 'object' && age.min != null) return age.min;
+  const match = String(age).match(/(\d+)/);
+  return match ? parseInt(match[1], 10) : 0;
+};
+
+const isAgeAppropriate = (recommendedAge, profileAgeRange) => {
+  if (!profileAgeRange) return true;
+  const rule = AGE_GROUP_RULES[profileAgeRange];
+  if (!rule) return true;
+  const min = parseRecommendedAgeMin(recommendedAge);
+  return min <= rule.max;
+};
+
+const matchesDifficulty = (difficulty, proficiency) => {
+  if (!proficiency || !difficulty) return true;
+  const profileLevel = difficultyOrder[proficiency] ?? 0;
+  const contentLevel = difficultyOrder[difficulty] ?? 0;
+  if (profileLevel === 0) return contentLevel <= 1;
+  if (profileLevel === 1) return contentLevel <= 2;
+  return true;
+};
+
+const matchesGoals = (contentGoals = [], profileGoals = []) => {
+  if (!profileGoals || !profileGoals.length) return true;
+  const set = new Set(contentGoals);
+  return profileGoals.some((goal) => set.has(goal));
+};
+
+const filterUnitsForProfile = (units = [], profile) => {
+  if (!profile) return units;
+  return units.filter((unit) => {
+    const unitGoals = unit.metadata?.goals || unit.recommended?.goals || [];
+    const unitDifficulty = unit.metadata?.difficulty || unit.recommended?.difficulty;
+    const unitAge = unit.recommended?.age || unit.metadata?.ageRange;
+    return (
+      isAgeAppropriate(unitAge, profile.ageRange)
+      && matchesDifficulty(unitDifficulty, profile.proficiency)
+      && matchesGoals(unitGoals, profile.goals)
+    );
+  });
+};
+
+const filterLessonsForProfile = (lessons = [], profile) => {
+  if (!profile) return lessons;
+  return lessons.filter((lesson) => {
+    const lessonAge = lesson.recommended?.age || lesson.metadata?.ageRange;
+    const lessonDifficulty = lesson.recommended?.difficulty || lesson.metadata?.difficulty;
+    return isAgeAppropriate(lessonAge, profile.ageRange) && matchesDifficulty(lessonDifficulty, profile.proficiency);
+  });
+};
+
+const scoreItemForProfile = (item, profile) => {
+  if (!profile) return 0;
+  const rule = AGE_GROUP_RULES[profile.ageRange];
+  let score = 0;
+  if (rule) {
+    const preference = rule.itemPreference || [];
+    const idx = preference.indexOf(item.type);
+    if (idx >= 0) score += (preference.length - idx) * 2;
+  }
+  if (profile.proficiency === 'beginner' && (item.metadata?.difficulty === 'beginner' || item.recommended?.difficulty === 'beginner')) {
+    score += 1;
+  }
+  if (profile.proficiency === 'advanced' && (item.metadata?.difficulty === 'advanced' || item.recommended?.difficulty === 'advanced')) {
+    score += 2;
+  }
+  return score;
+};
+
+const adaptLessonItems = (items = [], profile, performance) => {
+  if (!items.length) return items;
+  const scored = items.map((item, idx) => ({ item, idx, score: scoreItemForProfile(item, profile) }));
+  const accuracy = performance?.rollingAccuracy ?? null;
+  return scored
+    .sort((a, b) => {
+      if (b.score === a.score) return a.idx - b.idx;
+      return b.score - a.score;
+    })
+    .map((entry) => entry.item)
+    .filter((item) => {
+      if (!profile) return true;
+      const recommendedAge = item.recommended?.age || item.metadata?.ageRange;
+      if (!isAgeAppropriate(recommendedAge, profile.ageRange)) return false;
+      if (!matchesDifficulty(item.metadata?.difficulty || item.recommended?.difficulty, profile.proficiency)) return false;
+      if (profile.proficiency === 'beginner' && item.type === 'build' && accuracy != null && accuracy < 0.5) {
+        // keep more supportive content for early struggles
+        return false;
+      }
+      return true;
+    });
+};
+
+const getItemScaffoldingText = (item, profile) => {
+  if (!item) return null;
+  if (!profile) return item.scaffolding?.adultNotes || null;
+  if (profile.ageRange === 'kid') return item.scaffolding?.kidCopy || null;
+  if (profile.ageRange === 'teen') {
+    return item.scaffolding?.kidCopy || item.scaffolding?.adultNotes || null;
+  }
+  return item.scaffolding?.adultNotes || null;
+};
+
+const getLessonScaffoldingText = (lesson, profile) => {
+  if (!lesson) return null;
+  if (!profile) return lesson.scaffolding?.adultNotes || null;
+  if (profile.ageRange === 'kid') return lesson.scaffolding?.kidCopy || null;
+  if (profile.ageRange === 'teen') {
+    return lesson.scaffolding?.kidCopy || lesson.scaffolding?.adultNotes || null;
+  }
+  return lesson.scaffolding?.adultNotes || null;
+};
+
+const computeNextPerformance = (prev = {}, quality = 0) => {
+  const safeQuality = Math.max(0, Math.min(5, Math.round(quality ?? 0)));
+  const success = safeQuality >= 3 ? 1 : 0;
+  const totalReviews = (prev.totalReviews || 0) + 1;
+  const successReviews = (prev.successReviews || 0) + success;
+  const smoothing = 0.25;
+  const previousRolling = prev.rollingAccuracy ?? (prev.totalReviews ? prev.successReviews / prev.totalReviews : 0.75);
+  const rollingAccuracy = Number(((previousRolling * (1 - smoothing)) + success * smoothing).toFixed(3));
+  let recommendedFrequency = 'standard';
+  if (rollingAccuracy >= 0.87 && totalReviews >= 5) recommendedFrequency = 'light';
+  if (rollingAccuracy <= 0.6 && totalReviews >= 3) recommendedFrequency = 'intensive';
+  const consecutiveMisses = success ? 0 : (prev.consecutiveMisses || 0) + 1;
+  return {
+    ...prev,
+    rollingAccuracy,
+    totalReviews,
+    successReviews,
+    consecutiveMisses,
+    lastReviewQuality: safeQuality,
+    recommendedFrequency,
+    updatedAt: Date.now(),
+  };
+};
+
+function scheduleCard(card = {}, quality /* 0..5 */, context = {}) {
   const now = Date.now();
   const safeQuality = Math.max(0, Math.min(5, Math.round(quality ?? 0)));
 
@@ -144,6 +293,33 @@ function scheduleCard(card = {}, quality /* 0..5 */) {
   const baseInterval = card.intervalDays ?? 0;
   const baseReps = card.repetitions ?? 0;
   const previousHistory = Array.isArray(card.history) ? card.history : [];
+
+  const profile = context.profile || null;
+  const performance = context.performance || null;
+  const ageMultiplier = profile?.ageRange === 'kid' ? 0.7 : profile?.ageRange === 'teen' ? 0.9 : profile?.ageRange === 'adult' ? 1.15 : 1;
+  const proficiencyMultiplier = profile?.proficiency === 'advanced'
+    ? 1.25
+    : profile?.proficiency === 'intermediate'
+      ? 1
+      : profile?.proficiency === 'beginner'
+        ? 0.85
+        : 1;
+  let performanceMultiplier = 1;
+  if (performance) {
+    const accuracy = performance.rollingAccuracy ?? null;
+    if (accuracy != null) {
+      if (accuracy >= 0.9) performanceMultiplier *= 1.35;
+      else if (accuracy >= 0.8) performanceMultiplier *= 1.1;
+      else if (accuracy <= 0.5) performanceMultiplier *= 0.7;
+      else if (accuracy <= 0.65) performanceMultiplier *= 0.85;
+    }
+    if (performance.recommendedFrequency === 'intensive') {
+      performanceMultiplier = Math.min(performanceMultiplier, 0.85);
+    } else if (performance.recommendedFrequency === 'light') {
+      performanceMultiplier = Math.max(performanceMultiplier, 1.2);
+    }
+  }
+  const intervalMultiplier = Math.max(0.5, Math.min(1.6, ageMultiplier * proficiencyMultiplier * performanceMultiplier));
 
   const nextEasiness = Math.max(
     1.3,
@@ -156,20 +332,20 @@ function scheduleCard(card = {}, quality /* 0..5 */) {
   if (safeQuality < 3) {
     // failed answers come back quickly with smaller lapses the lower the score
     const quickRetry = safeQuality === 2 ? 0.5 : safeQuality === 1 ? 0.25 : 0.0833; // 12h, 6h, 2h
-    nextInterval = quickRetry;
+    nextInterval = Math.max(0.0833, quickRetry * Math.max(0.5, intervalMultiplier));
     nextRepetitions = 0;
   } else {
     if (baseReps <= 0) {
-      nextInterval = 1;
+      nextInterval = 1 * intervalMultiplier;
     } else if (baseReps === 1) {
-      nextInterval = 6;
+      nextInterval = 6 * intervalMultiplier;
     } else {
-      nextInterval = Math.max(1, Math.round(baseInterval * nextEasiness * 10) / 10);
+      nextInterval = Math.max(1, Math.round(baseInterval * nextEasiness * intervalMultiplier * 10) / 10);
     }
     nextRepetitions = baseReps + 1;
   }
 
-  const dueAt = now + nextInterval * DAY_MS;
+  const dueAt = now + Math.max(0.0833, nextInterval) * DAY_MS;
   const history = [...previousHistory, { quality: safeQuality, reviewedAt: now, dueAt }];
   const trimmedHistory = history.slice(-50);
 
@@ -240,6 +416,30 @@ async function scorePronunciation(uri, target = SPEAK_TARGET) {
   };
 }
 
+async function syncProfileWithBackend(profile) {
+  if (!PROFILE_SYNC_URL) {
+    return { ok: true, skipped: true };
+  }
+  try {
+    const response = await fetch(PROFILE_SYNC_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(PROFILE_SYNC_TOKEN ? { Authorization: `Bearer ${PROFILE_SYNC_TOKEN}` } : {}),
+      },
+      body: JSON.stringify({ profile }),
+    });
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || 'Failed to sync profile');
+    }
+    return { ok: true };
+  } catch (error) {
+    console.warn('Profile sync failed', error);
+    return { ok: false, error };
+  }
+}
+
 
 // ------------------ Global app state (very light) ------------------
 const useAppState = () => {
@@ -250,6 +450,16 @@ const useAppState = () => {
   const [reviewCards, setReviewCards] = useState({}); // {cardId: {...schedule}}
   const [reviewStats, setReviewStats] = useState({}); // {date: {reviews, passes, fails}}
   const [checkpointProgress, setCheckpointProgress] = useState({});
+  const [profile, setProfile] = useState(null);
+  const [profileStatus, setProfileStatus] = useState('loading');
+  const [profileError, setProfileError] = useState(null);
+  const [performance, setPerformance] = useState({
+    rollingAccuracy: 0.75,
+    totalReviews: 0,
+    successReviews: 0,
+    consecutiveMisses: 0,
+    recommendedFrequency: 'standard',
+  });
 
   useEffect(() => {
     (async () => {
@@ -260,6 +470,22 @@ const useAppState = () => {
       const rc = await store.get('reviewCards', {}); setReviewCards(rc || {});
       const rs = await store.get('reviewStats', {}); setReviewStats(rs || {});
       const cp = await store.get('checkpointProgress', {}); setCheckpointProgress(cp || {});
+      const pf = await store.get('profile', null);
+      setProfile(pf || null);
+      setProfileStatus(pf ? 'ready' : 'empty');
+      setProfileError(null);
+      const perf = await store.get('performanceMetrics', null);
+      if (perf) {
+        setPerformance({
+          rollingAccuracy: perf.rollingAccuracy ?? 0.75,
+          totalReviews: perf.totalReviews ?? 0,
+          successReviews: perf.successReviews ?? 0,
+          consecutiveMisses: perf.consecutiveMisses ?? 0,
+          recommendedFrequency: perf.recommendedFrequency || 'standard',
+          lastReviewQuality: perf.lastReviewQuality,
+          updatedAt: perf.updatedAt,
+        });
+      }
       updateStreak(lo);
     })();
   }, []);
@@ -277,6 +503,27 @@ const useAppState = () => {
   const awardXp = useCallback(async (amount = 10) => {
     setXp((x) => { const nx = x + amount; store.set('xp', nx); return nx; });
   }, []);
+
+  const updateProfile = useCallback(async (updates = {}) => {
+    setProfileError(null);
+    setProfileStatus('saving');
+    const base = updates?.reset ? {} : (profile || {});
+    const next = { ...base, ...updates, updatedAt: Date.now() };
+    setProfile(next);
+    await store.set('profile', next);
+    const result = await syncProfileWithBackend(next);
+    if (result.ok) {
+      const synced = { ...next, syncedAt: Date.now() };
+      setProfile(synced);
+      await store.set('profile', synced);
+      setProfileStatus('ready');
+      return { ok: true, profile: synced };
+    }
+    setProfileStatus('ready');
+    const error = result.error || new Error('Unable to sync profile');
+    setProfileError(error);
+    return { ok: false, error };
+  }, [profile]);
 
   const addToReview = useCallback(async (cardId, meta = {}) => {
     setReviewCards((prev) => {
@@ -305,9 +552,10 @@ const useAppState = () => {
 
   const recordReviewQuality = useCallback((cardId, quality) => {
     let updatedCard = null;
+    const projectedPerformance = computeNextPerformance(performance, quality);
     setReviewCards((prev) => {
       const card = prev[cardId] || { id: cardId };
-      updatedCard = scheduleCard(card, quality);
+      updatedCard = scheduleCard(card, quality, { profile, performance: projectedPerformance });
       const next = { ...prev, [cardId]: updatedCard };
       store.set('reviewCards', next);
       return next;
@@ -328,8 +576,14 @@ const useAppState = () => {
       return nextStats;
     });
 
+    setPerformance((prev) => {
+      const nextPerf = computeNextPerformance(prev, quality);
+      store.set('performanceMetrics', nextPerf);
+      return nextPerf;
+    });
+
     return updatedCard;
-  }, [awardXp]);
+  }, [awardXp, profile, performance]);
 
   const updateCheckpointProgress = useCallback((unitId, updater) => {
     setCheckpointProgress((prev) => {
@@ -363,6 +617,11 @@ const useAppState = () => {
     checkpointProgress,
     updateCheckpointProgress,
     ensureUnlocked,
+    profile,
+    profileStatus,
+    profileError,
+    updateProfile,
+    performance,
   };
   return value;
 };
@@ -435,11 +694,25 @@ const TabBar = ({ current, onChange }) => (
 
 // ------------------ Screens ------------------
 const HomeScreen = ({ go }) => {
-  const { xp, streak } = React.useContext(AppContext);
+  const { xp, streak, profile, performance } = React.useContext(AppContext);
   const { units, status } = React.useContext(ContentContext);
-  const activeUnit = units[0];
-  const activeLesson = activeUnit?.lessons?.[0];
-  const previewItems = activeLesson?.items?.slice(0, 6) || [];
+  const filteredUnits = useMemo(() => {
+    if (status !== 'ready') return units;
+    const matched = filterUnitsForProfile(units, profile);
+    return matched.length ? matched : units;
+  }, [units, profile, status]);
+  const suppressedUnits = status === 'ready' ? Math.max(0, units.length - filteredUnits.length) : 0;
+  const activeUnit = filteredUnits[0];
+  const activeLesson = useMemo(() => {
+    if (!activeUnit) return null;
+    const lessons = filterLessonsForProfile(activeUnit.lessons || [], profile);
+    return lessons.length ? lessons[0] : null;
+  }, [activeUnit, profile]);
+  const previewItems = useMemo(() => {
+    const adapted = adaptLessonItems(activeLesson?.items || [], profile, performance);
+    const source = adapted.length ? adapted : (activeLesson?.items || []);
+    return source.slice(0, 6);
+  }, [activeLesson, profile, performance]);
   const continueRoute = activeUnit && activeLesson
     ? { unitId: activeUnit.id, lessonId: activeLesson.id }
     : null;
@@ -447,6 +720,12 @@ const HomeScreen = ({ go }) => {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>AmharicFlow</Text>
       <Text style={styles.sub}>Learn Amharic with culture, sound, and streaks</Text>
+
+      {suppressedUnits > 0 && (
+        <Text style={{ color: '#4b5563', marginTop: 8 }}>
+          Showing {filteredUnits.length} units tailored to your profile (hidden {suppressedUnits}).
+        </Text>
+      )}
 
       <View style={styles.rowBetween}>
         <Stat label="XP" value={xp} />
@@ -457,6 +736,9 @@ const HomeScreen = ({ go }) => {
       <Text style={[styles.h2,{marginTop:20}]}>Today's Path</Text>
       <View style={styles.gridWrap}>
         {status !== 'ready' && <Text style={{ color: '#666' }}>Loading lessons…</Text>}
+        {status === 'ready' && previewItems.length === 0 && (
+          <Text style={{ color: '#a16207' }}>Set or broaden your goals to preview upcoming activities.</Text>
+        )}
         {status === 'ready' && previewItems.map((item) => {
           const label = item.char || item.word || item.text || item.target || '—';
           return <Tile key={item.id}>{label.replace(/\s+.*/, '')}</Tile>;
@@ -708,7 +990,7 @@ const CheckpointsScreen = () => {
 
 const LearnScreen = ({ go }) => {
   const { units, status } = React.useContext(ContentContext);
-  const { checkpointProgress, ensureUnlocked } = React.useContext(AppContext);
+  const { checkpointProgress, ensureUnlocked, profile } = React.useContext(AppContext);
   const [page, setPage] = useState(0);
   const unitsPerPage = 3;
   useEffect(() => { setPage(0); }, [units.length]);
@@ -719,14 +1001,29 @@ const LearnScreen = ({ go }) => {
     }
   }, [units, ensureUnlocked]);
 
-  const totalPages = Math.max(1, Math.ceil((units.length || 1) / unitsPerPage));
+  const filteredUnits = useMemo(() => {
+    if (status !== 'ready') return units;
+    const matched = filterUnitsForProfile(units, profile);
+    return matched.length ? matched : units;
+  }, [units, profile, status]);
+
+  useEffect(() => { setPage(0); }, [filteredUnits.length]);
+
+  const suppressedUnits = status === 'ready' ? Math.max(0, units.length - filteredUnits.length) : 0;
+
+  const totalPages = Math.max(1, Math.ceil((filteredUnits.length || 1) / unitsPerPage));
   const start = page * unitsPerPage;
-  const visibleUnits = units.slice(start, start + unitsPerPage);
+  const visibleUnits = filteredUnits.slice(start, start + unitsPerPage);
 
   return (
     <SafeAreaView style={styles.containerPad}>
       <Text style={styles.h2}>Units</Text>
       {status !== 'ready' && <Text style={{ color: '#666', marginTop: 12 }}>Loading course content…</Text>}
+      {status === 'ready' && suppressedUnits > 0 && (
+        <Text style={{ color: '#4b5563', marginTop: 8 }}>
+          Filtered out {suppressedUnits} unit{suppressedUnits === 1 ? '' : 's'} not matched to your profile.
+        </Text>
+      )}
       {status === 'ready' && (
         <>
           <FlatList
@@ -737,6 +1034,9 @@ const LearnScreen = ({ go }) => {
               const unlocked = !!progress.unlocked;
               const mastered = progress.mastered;
               const statusLabel = mastered ? 'Mastered' : unlocked ? 'Unlocked' : 'Locked – pass checkpoint';
+              const lessonsForProfile = filterLessonsForProfile(item.lessons || [], profile);
+              const lessonsToShow = lessonsForProfile;
+              const hiddenLessons = (item.lessons?.length || 0) - lessonsForProfile.length;
               return (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{item.title}</Text>
@@ -745,7 +1045,17 @@ const LearnScreen = ({ go }) => {
                     {item.metadata?.cefr || '—'} · {item.metadata?.difficulty || '—'} · ages {item.metadata?.ageRange || '—'}
                   </Text>
                   <Text style={{ color: unlocked ? '#047857' : '#b91c1c', marginBottom: 8 }}>{statusLabel}</Text>
-                  {item.lessons.map((lesson) => (
+                  {hiddenLessons > 0 && (
+                    <Text style={{ color: '#a16207', marginBottom: 4 }}>
+                      {hiddenLessons} lesson{hiddenLessons === 1 ? '' : 's'} hidden for this profile. Adjust goals to see everything.
+                    </Text>
+                  )}
+                  {lessonsToShow.length === 0 && (
+                    <Text style={{ color: '#6b7280' }}>
+                      No lessons unlocked for this profile yet. Update your profile to explore more here.
+                    </Text>
+                  )}
+                  {lessonsToShow.map((lesson) => (
                     <View key={lesson.id} style={styles.lessonRow}>
                       <Text style={{ flex: 1 }}>{lesson.title}</Text>
                       <Button
@@ -782,28 +1092,35 @@ const LearnScreen = ({ go }) => {
 
 const LessonScreen = ({ route }) => {
   const { unitId, lessonId } = route || {};
-  const { awardXp, addToReview } = React.useContext(AppContext);
+  const { awardXp, addToReview, profile, performance } = React.useContext(AppContext);
   const { units, status } = React.useContext(ContentContext);
 
   const unit = units.find((u) => u.id === unitId) || units[0];
   const lessons = unit?.lessons || [];
-  const [lessonIndex, setLessonIndex] = useState(() => {
-    if (!lessons.length) return 0;
-    const idx = lessons.findIndex((l) => l.id === lessonId);
-    return idx >= 0 ? idx : 0;
-  });
+  const filteredLessons = useMemo(() => filterLessonsForProfile(lessons, profile), [lessons, profile]);
+  const hasLessonsForProfile = filteredLessons.length > 0;
+  const [lessonIndex, setLessonIndex] = useState(0);
 
   useEffect(() => {
-    if (!lessons.length) return;
-    const idx = lessons.findIndex((l) => l.id === lessonId);
+    if (!hasLessonsForProfile) return;
+    const idx = filteredLessons.findIndex((l) => l.id === lessonId);
     setLessonIndex(idx >= 0 ? idx : 0);
-  }, [unit?.id, lessonId, lessons]);
+  }, [filteredLessons, lessonId, unit?.id, hasLessonsForProfile]);
 
-  const lesson = lessons[lessonIndex] || lessons[0];
+  useEffect(() => {
+    if (!hasLessonsForProfile) return;
+    if (lessonIndex >= filteredLessons.length) {
+      setLessonIndex(0);
+    }
+  }, [filteredLessons.length, lessonIndex, hasLessonsForProfile]);
+
+  const lesson = hasLessonsForProfile ? filteredLessons[lessonIndex] : null;
+  const baseItems = lesson?.items || [];
+  const items = useMemo(() => adaptLessonItems(baseItems, profile, performance), [baseItems, profile, performance]);
 
   const [index, setIndex] = useState(0);
-  useEffect(() => { setIndex(0); }, [lessonIndex, unit?.id]);
-  const item = lesson?.items?.[index];
+  useEffect(() => { setIndex(0); }, [lessonIndex, unit?.id, items.length]);
+  const item = items[index];
 
   const [soundState, setSoundState] = useState('idle');
   const [soundError, setSoundError] = useState(null);
@@ -899,7 +1216,7 @@ const LessonScreen = ({ route }) => {
     // Reset build state whenever the item changes
     setPicked([]);
     setUsedIdx(new Set());
-  }, [index, lessonIndex, unit?.id]);
+  }, [index, lessonIndex, unit?.id, items]);
 
   if (status !== 'ready') {
     return (
@@ -910,19 +1227,37 @@ const LessonScreen = ({ route }) => {
     );
   }
 
+  const noLessonsForProfile = filteredLessons.length === 0;
+
   if (!unit || !lesson) {
     return (
       <SafeAreaView style={styles.containerPad}>
         <Text style={styles.h2}>Lesson</Text>
-        <Text style={{ color: '#666', marginTop: 12 }}>No lesson selected. Choose one from Learn.</Text>
+        <Text style={{ color: '#666', marginTop: 12 }}>
+          {noLessonsForProfile
+            ? 'All lessons in this unit are tuned for other learner profiles. Update your learning profile to unlock them.'
+            : 'No lesson selected. Choose one from Learn.'}
+        </Text>
       </SafeAreaView>
     );
   }
 
+  const lessonScaffolding = useMemo(() => getLessonScaffoldingText(lesson, profile), [lesson, profile]);
+  const itemScaffolding = useMemo(() => getItemScaffoldingText(item, profile), [item, profile]);
+  const scaffoldingColor = profile?.ageRange === 'kid' ? '#b45309' : profile?.ageRange === 'teen' ? '#1d4ed8' : '#2563eb';
+
   const next = () => {
-    if (index < lesson.items.length - 1) {
+    if (!hasLessonsForProfile) {
+      Alert.alert('No lessons yet', 'Update your learning profile to unlock activities in this unit.');
+      return;
+    }
+    if (!items.length) {
+      Alert.alert('More practice coming soon', 'Adjust your goals or proficiency for additional activities.');
+      return;
+    }
+    if (index < items.length - 1) {
       setIndex(index + 1);
-    } else if (lessonIndex < lessons.length - 1) {
+    } else if (lessonIndex < filteredLessons.length - 1) {
       const nextLesson = lessonIndex + 1;
       setLessonIndex(nextLesson);
       setIndex(0);
@@ -934,15 +1269,23 @@ const LessonScreen = ({ route }) => {
 
   const onCorrect = () => {
     awardXp(10); // reward per correct
-    if (item.type === 'choice') {
-      addToReview(item.id || `${unit.id}:${lesson.id}:${index}`, {
+    if (item) {
+      const reviewMeta = {
         prompt: item.prompt,
-        answer: item.answer,
-        unitId: unit.id,
-        lessonId: lesson.id,
+        answer: item.answer || item.target || item.word || item.meaning,
+        unitId: unit?.id,
+        lessonId: lesson?.id,
+        lessonTitle: lesson?.title,
         type: item.type,
         choices: item.choices,
-      });
+        recommended: item.recommended,
+        scaffolding: item.scaffolding,
+        profileAgeRange: profile?.ageRange,
+        proficiency: profile?.proficiency,
+      };
+      if (item.type === 'choice' || item.type === 'build') {
+        addToReview(item.id || `${unit.id}:${lesson.id}:${index}`, reviewMeta);
+      }
     }
     next();
   };
@@ -1004,27 +1347,35 @@ const LessonScreen = ({ route }) => {
         <Button
           title="Prev Lesson"
           variant="outline"
-          disabled={lessonIndex === 0}
+          disabled={lessonIndex === 0 || !hasLessonsForProfile}
           onPress={() => {
-            if (lessonIndex === 0) return;
+            if (lessonIndex === 0 || !hasLessonsForProfile) return;
             setLessonIndex((idx) => Math.max(0, idx - 1));
             setIndex(0);
           }}
         />
-        <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600' }}>{lesson.title}</Text>
+        <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600' }}>{lesson?.title || 'No lesson available'}</Text>
         <Button
           title="Next Lesson"
           variant="outline"
-          disabled={lessonIndex >= lessons.length - 1}
+          disabled={!hasLessonsForProfile || lessonIndex >= filteredLessons.length - 1}
           onPress={() => {
-            if (lessonIndex >= lessons.length - 1) return;
-            setLessonIndex((idx) => Math.min(lessons.length - 1, idx + 1));
+            if (!hasLessonsForProfile || lessonIndex >= filteredLessons.length - 1) return;
+            setLessonIndex((idx) => Math.min(filteredLessons.length - 1, idx + 1));
             setIndex(0);
           }}
         />
       </View>
 
       <View style={styles.lessonBox}>
+        {lessonScaffolding && (
+          <Text style={{ color: scaffoldingColor, marginBottom: 12 }}>{lessonScaffolding}</Text>
+        )}
+        {!items.length && (
+          <Text style={{ color: '#6b7280' }}>
+            This lesson has no activities for the current profile. Update your goals or proficiency to unlock more practice.
+          </Text>
+        )}
         {/* LEARN */}
         {item?.type === 'learn' && (
           <View style={{ alignItems: 'center' }}>
@@ -1033,6 +1384,9 @@ const LessonScreen = ({ route }) => {
             <Text style={{ fontSize: 16, color: '#555' }}>
               {item.latin}{item.meaning ? ` · ${item.meaning}` : ''}
             </Text>
+            {itemScaffolding && (
+              <Text style={{ color: scaffoldingColor, marginTop: 8, textAlign: 'center' }}>{itemScaffolding}</Text>
+            )}
             {hasAudio && (
               <View style={styles.audioBlock}>
                 <Button
@@ -1057,6 +1411,9 @@ const LessonScreen = ({ route }) => {
         {item?.type === 'choice' && (
           <View>
             <Text style={{ fontSize: 18, marginBottom: 16 }}>{item.prompt}</Text>
+            {itemScaffolding && (
+              <Text style={{ color: scaffoldingColor, marginBottom: 12 }}>{itemScaffolding}</Text>
+            )}
             <View style={styles.gridWrap}>
               {item.choices.map((c, i) => (
                 <Tile
@@ -1074,6 +1431,9 @@ const LessonScreen = ({ route }) => {
         {item?.type === 'build' && (
           <View>
             <Text style={{ fontSize: 18, marginBottom: 8 }}>Build: {item.target}</Text>
+            {itemScaffolding && (
+              <Text style={{ color: scaffoldingColor, marginBottom: 12 }}>{itemScaffolding}</Text>
+            )}
 
             {/* Selected preview */}
             <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
@@ -1120,7 +1480,7 @@ const LessonScreen = ({ route }) => {
       </View>
 
       <Text style={{ textAlign: 'center', color: '#888' }}>
-        Item {index + 1} / {lesson.items.length} · Lesson {lessonIndex + 1} / {lessons.length}
+        Item {items.length ? index + 1 : 0} / {items.length} · Lesson {filteredLessons.length ? lessonIndex + 1 : 0} / {filteredLessons.length}
       </Text>
     </SafeAreaView>
   );
@@ -1128,7 +1488,7 @@ const LessonScreen = ({ route }) => {
 
 
 const ReviewScreen = () => {
-  const { reviewCards, recordReviewQuality, reviewStats, streak } = React.useContext(AppContext);
+  const { reviewCards, recordReviewQuality, reviewStats, streak, performance, profile } = React.useContext(AppContext);
   const { units } = React.useContext(ContentContext);
   const [showAnswer, setShowAnswer] = useState(false);
   const [lastResult, setLastResult] = useState(null);
@@ -1177,6 +1537,17 @@ const ReviewScreen = () => {
   const nextCard = cards.find((c) => (c.dueAt || 0) > now);
   const reminderText = nextCard ? formatRelative(nextCard.dueAt - now) : null;
   const streakBoost = Math.min(30, streak * 2);
+  const accuracyPercent = performance?.rollingAccuracy != null ? Math.round(performance.rollingAccuracy * 100) : null;
+  const frequencyDescriptor = performance?.recommendedFrequency === 'intensive'
+    ? 'Intensive — plan shorter gaps until accuracy rebounds.'
+    : performance?.recommendedFrequency === 'light'
+      ? 'Light — stretch intervals thanks to strong accuracy.'
+      : 'Standard — keep a steady rhythm.';
+  const encouragement = profile?.ageRange === 'kid'
+    ? 'Keep practicing in short bursts and celebrate every win!'
+    : profile?.ageRange === 'teen'
+      ? 'Stay consistent and challenge yourself with harder cards when ready.'
+      : 'Maintain a sustainable cadence and lean into grammar notes for tricky items.';
 
   const handleReveal = () => setShowAnswer(true);
 
@@ -1211,6 +1582,10 @@ const ReviewScreen = () => {
         <Text style={{ marginTop: 4, color: '#2563eb' }}>
           {streak > 0 ? `Streak ${streak} day${streak === 1 ? '' : 's'} · XP boost +${streakBoost}%` : 'Build a streak to boost XP'}
         </Text>
+        <Text style={{ marginTop: 4, color: '#1f2937' }}>
+          {accuracyPercent != null ? `Rolling accuracy ${accuracyPercent}% · ${frequencyDescriptor}` : frequencyDescriptor}
+        </Text>
+        <Text style={{ marginTop: 4, color: '#6b7280' }}>{encouragement}</Text>
         {reminderText && (
           <Text style={{ marginTop: 4, color: '#047857' }}>
             Next reminder in {reminderText}
@@ -1530,26 +1905,209 @@ const SpeakScreen = () => {
   );
 };
 
+const AGE_OPTIONS = [
+  { value: 'kid', label: AGE_GROUP_RULES.kid.label, helper: 'Playful path with games and songs.' },
+  { value: 'teen', label: AGE_GROUP_RULES.teen.label, helper: 'Balanced challenges with real-life chats.' },
+  { value: 'adult', label: AGE_GROUP_RULES.adult.label, helper: 'Focus on grammar, culture, and fluency.' },
+];
+
+const GOAL_OPTIONS = [
+  { value: 'alphabet', label: 'Master the Fidel', helper: 'Learn to read and write the Amharic script.' },
+  { value: 'conversation', label: 'Conversations', helper: 'Greet and chat with friends or family.' },
+  { value: 'travel', label: 'Travel basics', helper: 'Navigate markets, taxis, and cafes.' },
+  { value: 'daily-life', label: 'Daily life vocab', helper: 'Talk about food, routines, and shopping.' },
+  { value: 'grammar', label: 'Grammar foundations', helper: 'Understand pronouns and verb patterns.' },
+  { value: 'culture', label: 'Culture & stories', helper: 'Enjoy stories and cultural context.' },
+];
+
+const PROFICIENCY_OPTIONS = [
+  { value: 'beginner', label: 'Beginner', helper: 'Starting fresh or reviewing basics.' },
+  { value: 'intermediate', label: 'Intermediate', helper: 'Comfortable with core phrases.' },
+  { value: 'advanced', label: 'Advanced', helper: 'Ready for nuance and speed.' },
+];
+
+const ProfileSetupScreen = ({ onComplete, onCancel }) => {
+  const { profile, profileStatus, profileError, updateProfile } = React.useContext(AppContext);
+  const [ageRange, setAgeRange] = useState(profile?.ageRange || null);
+  const [goals, setGoals] = useState(profile?.goals || []);
+  const [proficiency, setProficiency] = useState(profile?.proficiency || 'beginner');
+  const [localMessage, setLocalMessage] = useState(null);
+  const saving = profileStatus === 'saving';
+
+  useEffect(() => {
+    if (!profile) return;
+    setAgeRange(profile.ageRange || null);
+    setGoals(profile.goals || []);
+    setProficiency(profile.proficiency || 'beginner');
+  }, [profile]);
+
+  const toggleGoal = (value) => {
+    setGoals((prev) => {
+      if (prev.includes(value)) {
+        return prev.filter((goal) => goal !== value);
+      }
+      return [...prev, value];
+    });
+  };
+
+  const handleSave = async () => {
+    setLocalMessage(null);
+    if (!ageRange || !proficiency) {
+      setLocalMessage({ type: 'error', text: 'Select your age range and proficiency level to personalize lessons.' });
+      return;
+    }
+    const result = await updateProfile({ ageRange, goals, proficiency });
+    if (result.ok) {
+      setLocalMessage({ type: 'success', text: 'Profile saved! Adaptive lessons unlocked.' });
+      onComplete?.(result.profile);
+    } else {
+      setLocalMessage({ type: 'error', text: result.error?.message || 'Unable to save profile.' });
+    }
+  };
+
+  return (
+    <View>
+      <Text style={styles.cardTitle}>Set up your learning profile</Text>
+      <Text style={styles.sectionNote}>Personalize lessons for your age, goals, and experience.</Text>
+
+      <Text style={[styles.cardTitle, { marginTop: 12 }]}>Age group</Text>
+      {AGE_OPTIONS.map((opt) => {
+        const active = ageRange === opt.value;
+        return (
+          <TouchableOpacity
+            key={opt.value}
+            onPress={() => setAgeRange(opt.value)}
+            style={[styles.optionChip, active && styles.optionChipActive]}
+            disabled={saving}
+          >
+            <Text style={[styles.optionChipLabel, active && styles.optionChipLabelActive]}>{opt.label}</Text>
+            <Text style={[styles.optionChipHelper, active && styles.optionChipHelperActive]}>{opt.helper}</Text>
+          </TouchableOpacity>
+        );
+      })}
+
+      <Text style={[styles.cardTitle, { marginTop: 12 }]}>Goals</Text>
+      <Text style={styles.sectionNote}>Pick a few targets so we can queue the right content.</Text>
+      <View style={{ marginTop: 8 }}>
+        {GOAL_OPTIONS.map((opt) => {
+          const active = goals.includes(opt.value);
+          return (
+            <TouchableOpacity
+              key={opt.value}
+              onPress={() => toggleGoal(opt.value)}
+              style={[styles.optionChip, active && styles.optionChipActive]}
+              disabled={saving}
+            >
+              <Text style={[styles.optionChipLabel, active && styles.optionChipLabelActive]}>{opt.label}</Text>
+              <Text style={[styles.optionChipHelper, active && styles.optionChipHelperActive]}>{opt.helper}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      <Text style={[styles.cardTitle, { marginTop: 12 }]}>Current proficiency</Text>
+      {PROFICIENCY_OPTIONS.map((opt) => {
+        const active = proficiency === opt.value;
+        return (
+          <TouchableOpacity
+            key={opt.value}
+            onPress={() => setProficiency(opt.value)}
+            style={[styles.optionChip, active && styles.optionChipActive]}
+            disabled={saving}
+          >
+            <Text style={[styles.optionChipLabel, active && styles.optionChipLabelActive]}>{opt.label}</Text>
+            <Text style={[styles.optionChipHelper, active && styles.optionChipHelperActive]}>{opt.helper}</Text>
+          </TouchableOpacity>
+        );
+      })}
+
+      {(localMessage || profileError) && (
+        <Text style={{ marginTop: 12, color: (localMessage?.type || (profileError ? 'error' : '')) === 'error' ? '#b91c1c' : '#047857' }}>
+          {localMessage?.text || profileError?.message}
+        </Text>
+      )}
+
+      <View style={[styles.rowLeft, { marginTop: 12 }]}>
+        <Button title={saving ? 'Saving…' : 'Save profile'} onPress={handleSave} disabled={saving} />
+        {onCancel && (
+          <Button
+            title="Cancel"
+            variant="outline"
+            onPress={() => { setLocalMessage(null); onCancel(); }}
+            style={{ marginLeft: 12 }}
+          />
+        )}
+      </View>
+    </View>
+  );
+};
+
 const ProfileScreen = () => {
-  const { xp, streak, premium, setPremium } = React.useContext(AppContext);
+  const { xp, streak, premium, setPremium, profile, profileStatus, profileError, performance } = React.useContext(AppContext);
+  const [editing, setEditing] = useState(false);
+  const needsProfile = !profile;
+  const ageLabel = profile?.ageRange ? (AGE_GROUP_RULES[profile.ageRange]?.label || profile.ageRange) : 'Not set';
+  const goalLabel = profile?.goals?.length
+    ? profile.goals.map((goal) => goal.split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ')).join(', ')
+    : 'General practice';
+  const proficiencyLabel = profile?.proficiency ? profile.proficiency.charAt(0).toUpperCase() + profile.proficiency.slice(1) : 'Not set';
+  const accuracyPercent = performance?.rollingAccuracy != null ? Math.round(performance.rollingAccuracy * 100) : null;
+  const frequencyDescriptor = performance?.recommendedFrequency === 'intensive'
+    ? 'Intensive review cadence'
+    : performance?.recommendedFrequency === 'light'
+      ? 'Light review cadence'
+      : 'Standard review cadence';
+
   return (
     <SafeAreaView style={styles.containerPad}>
-      <Text style={styles.h2}>Your Progress</Text>
-      <View style={styles.rowBetween}>
-        <Stat label="XP" value={xp} />
-        <Stat label="Streak" value={`${streak}d`} />
-        <Stat label="Level" value="A1" />
-      </View>
-      <Text style={[styles.h2, { marginTop: 20 }]}>Premium</Text>
-      <View style={styles.card}>
-        <Text>Unlock Speaking Coach, Offline lessons, Adaptive review</Text>
-        <View style={styles.rowLeft}>
-          <Button title={premium ? 'Premium active' : 'Upgrade – $7.99/mo'} onPress={() => {
-            setPremium(p => { const np = !p; store.set('premium', np); return np; });
-          }} />
-          <Button title="Restore" variant='outline' onPress={() => Alert.alert('Restore', 'Hook up RevenueCat / IAP here')} style={{marginLeft:12}} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <Text style={styles.h2}>Your Progress</Text>
+        <View style={styles.rowBetween}>
+          <Stat label="XP" value={xp} />
+          <Stat label="Streak" value={`${streak}d`} />
+          <Stat label="Level" value="A1" />
         </View>
-      </View>
+
+        <Text style={[styles.h2, { marginTop: 20 }]}>Learning Profile</Text>
+        {(needsProfile || editing) ? (
+          <View style={styles.card}>
+            <ProfileSetupScreen
+              onComplete={() => setEditing(false)}
+              onCancel={needsProfile ? undefined : () => setEditing(false)}
+            />
+            {profileStatus === 'saving' && (
+              <Text style={{ color: '#2563eb', marginTop: 8 }}>Syncing profile…</Text>
+            )}
+          </View>
+        ) : (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Profile summary</Text>
+            <Text style={styles.sectionNote}>Age range: {ageLabel}</Text>
+            <Text style={styles.sectionNote}>Goals: {goalLabel}</Text>
+            <Text style={styles.sectionNote}>Proficiency: {proficiencyLabel}</Text>
+            <Text style={styles.sectionNote}>
+              Review cadence: {frequencyDescriptor}{accuracyPercent != null ? ` · accuracy ${accuracyPercent}%` : ''}
+            </Text>
+            {profileError && (
+              <Text style={{ color: '#b91c1c', marginTop: 8 }}>Sync issue: {profileError.message}</Text>
+            )}
+            <View style={[styles.rowLeft, { marginTop: 12 }]}>
+              <Button title="Edit profile" onPress={() => setEditing(true)} />
+            </View>
+          </View>
+        )}
+
+        <Text style={[styles.h2, { marginTop: 20 }]}>Premium</Text>
+        <View style={styles.card}>
+          <Text>Unlock Speaking Coach, Offline lessons, Adaptive review</Text>
+          <View style={styles.rowLeft}>
+            <Button title={premium ? 'Premium active' : 'Upgrade – $7.99/mo'} onPress={() => {
+              setPremium(p => { const np = !p; store.set('premium', np); return np; });
+            }} />
+            <Button title="Restore" variant='outline' onPress={() => Alert.alert('Restore', 'Hook up RevenueCat / IAP here')} style={{marginLeft:12}} />
+          </View>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -1693,6 +2251,14 @@ const styles = StyleSheet.create({
   ratingChipActive: { backgroundColor: '#111827', borderColor: '#111827' },
   ratingChipText: { fontWeight: '600', color: '#111827' },
   ratingChipTextActive: { color: '#f9fafb' },
+
+  optionChip: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 12, padding: 12, marginBottom: 8, backgroundColor: '#fff' },
+  optionChipActive: { backgroundColor: '#111827', borderColor: '#111827' },
+  optionChipLabel: { fontWeight: '600', color: '#111827' },
+  optionChipLabelActive: { color: '#f9fafb' },
+  optionChipHelper: { color: '#6b7280', fontSize: 12, marginTop: 4 },
+  optionChipHelperActive: { color: '#e5e7eb' },
+  sectionNote: { color: '#6b7280', marginTop: 4 },
 
   quizOption: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 12, padding: 12, marginBottom: 8, backgroundColor: '#fff' },
   quizOptionCorrect: { borderColor: '#34d399', backgroundColor: '#ecfdf5' },

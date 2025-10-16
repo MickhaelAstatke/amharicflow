@@ -2,12 +2,24 @@
   "id": "A1-Fidel-SA",
   "title": "Fidel Basics 4 – ሰ series",
   "description": "Internalize the sibilant ሰ family with listening drills and reading practice.",
-  "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "8+",
+    "cefr": "A1",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  },
   "lessons": [
     {
       "id": "L1",
       "title": "Meet ሰ-series",
-      "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" },
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "A1"
+      },
       "items": [
         {
           "id": "A1-Fidel-SA:L1:I1",
@@ -16,10 +28,31 @@
           "char": "ሰ",
           "latin": "sä",
           "meaning": "s as in sun",
-          "audio": { "uri": "https://audio.amharicflow.app/fidel/sa/sa.m4a", "label": "Native speaker — ሰ (sä)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/sa/sa.m4a",
+            "label": "Native speaker — ሰ (sä)"
+          },
           "distractors": [],
-          "localizations": { "en": "Learn the fidel letter sä.", "am": "የሰ ፊደልን ይሰሙ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "localizations": {
+            "en": "Learn the fidel letter sä.",
+            "am": "የሰ ፊደልን ይሰሙ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Fidel-SA:L1:I2",
@@ -28,42 +61,164 @@
           "char": "ሱ",
           "latin": "su",
           "meaning": "soo sound",
-          "audio": { "uri": "https://audio.amharicflow.app/fidel/sa/su.m4a", "label": "Native speaker — ሱ (su)" },
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/sa/su.m4a",
+            "label": "Native speaker — ሱ (su)"
+          },
           "distractors": [],
-          "localizations": { "en": "Practice the syllable su.", "am": "ሱን ይናገሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "localizations": {
+            "en": "Practice the syllable su.",
+            "am": "ሱን ይናገሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen and repeat after the coach.",
+            "adultNotes": "Review the phrase carefully and pay attention to stress patterns."
+          }
         },
         {
           "id": "A1-Fidel-SA:L1:I3",
           "type": "choice",
           "prompt": "Select the character pronounced sä.",
-          "choices": ["ሰ", "ሱ", "ሲ", "ሳ"],
+          "choices": [
+            "ሰ",
+            "ሱ",
+            "ሲ",
+            "ሳ"
+          ],
           "answer": "ሰ",
-          "distractors": ["ሱ", "ሲ", "ሳ"],
-          "localizations": { "en": "Choose the fidel letter sä.", "am": "የsä ፊደልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "distractors": [
+            "ሱ",
+            "ሲ",
+            "ሳ"
+          ],
+          "localizations": {
+            "en": "Choose the fidel letter sä.",
+            "am": "የsä ፊደልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Fidel-SA:L1:I4",
           "type": "choice",
           "prompt": "Which syllable reads se?",
-          "choices": ["ሱ", "ሲ", "ሳ", "ሴ"],
+          "choices": [
+            "ሱ",
+            "ሲ",
+            "ሳ",
+            "ሴ"
+          ],
           "answer": "ሴ",
-          "distractors": ["ሱ", "ሲ", "ሳ"],
-          "localizations": { "en": "Identify the syllable se.", "am": "የse ቃልን ይምረጡ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "distractors": [
+            "ሱ",
+            "ሲ",
+            "ሳ"
+          ],
+          "localizations": {
+            "en": "Identify the syllable se.",
+            "am": "የse ቃልን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the answer that best matches the clue. Trust your ears!",
+            "adultNotes": "Evaluate each choice carefully and pick the response that fits the prompt."
+          }
         },
         {
           "id": "A1-Fidel-SA:L1:I5",
           "type": "build",
           "prompt": "Form the greeting ሰላም (peace).",
           "target": "ሰላም",
-          "pieces": ["ሰ", "ላ", "ም", "ሱ"],
-          "distractors": ["ሱ"],
-          "localizations": { "en": "Assemble the word selam.", "am": "ሰላምን ያቀናብሩ." },
-          "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
+          "pieces": [
+            "ሰ",
+            "ላ",
+            "ም",
+            "ሱ"
+          ],
+          "distractors": [
+            "ሱ"
+          ],
+          "localizations": {
+            "en": "Assemble the word selam.",
+            "am": "ሰላምን ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the pieces to build the word. Say it aloud when you finish!",
+            "adultNotes": "Assemble the characters in order. Think about syllable structure as you rebuild the word."
+          }
         }
-      ]
+      ],
+      "scaffolding": {
+        "kidCopy": "Let's explore Meet ሰ-series together! Say the words out loud and have fun.",
+        "adultNotes": "Focus on the nuances in “Meet ሰ-series”. Pay attention to pronunciation and usage."
+      },
+      "recommended": {
+        "age": {
+          "label": "8+",
+          "min": 8
+        },
+        "difficulty": "beginner"
+      }
     }
-  ]
+  ],
+  "recommended": {
+    "age": {
+      "label": "8+",
+      "min": 8
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "alphabet",
+      "foundation"
+    ]
+  }
 }

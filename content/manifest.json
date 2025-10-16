@@ -1,16 +1,258 @@
 {
   "version": 1,
   "units": [
-    { "id": "A1-Fidel-HA", "module": "units/A1-Fidel-HA.json", "category": "fidel", "theme": "syllabary", "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" } },
-    { "id": "A1-Fidel-LA", "module": "units/A1-Fidel-LA.json", "category": "fidel", "theme": "syllabary", "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" } },
-    { "id": "A1-Fidel-MA", "module": "units/A1-Fidel-MA.json", "category": "fidel", "theme": "syllabary", "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" } },
-    { "id": "A1-Fidel-SA", "module": "units/A1-Fidel-SA.json", "category": "fidel", "theme": "syllabary", "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" } },
-    { "id": "A1-Fidel-QA", "module": "units/A1-Fidel-QA.json", "category": "fidel", "theme": "syllabary", "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" } },
-    { "id": "A1-Fidel-NA", "module": "units/A1-Fidel-NA.json", "category": "fidel", "theme": "syllabary", "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" } },
-    { "id": "A1-Drills-Syllables", "module": "units/A1-Drills-Syllables.json", "category": "drills", "theme": "syllabary", "metadata": { "difficulty": "beginner", "ageRange": "10+", "cefr": "A1" } },
-    { "id": "A1-Vocab-Greetings", "module": "units/A1-Vocab-Greetings.json", "category": "vocabulary", "theme": "greetings", "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" } },
-    { "id": "A1-Vocab-Food", "module": "units/A1-Vocab-Food.json", "category": "vocabulary", "theme": "food", "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" } },
-    { "id": "A1-Grammar-Pronouns", "module": "units/A1-Grammar-Pronouns.json", "category": "grammar", "theme": "pronouns", "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" } },
-    { "id": "A1-Story-Merkato", "module": "units/A1-Story-Merkato.json", "category": "story", "theme": "culture", "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" } }
+    {
+      "id": "A1-Fidel-HA",
+      "module": "units/A1-Fidel-HA.json",
+      "category": "fidel",
+      "theme": "syllabary",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "A1",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      }
+    },
+    {
+      "id": "A1-Fidel-LA",
+      "module": "units/A1-Fidel-LA.json",
+      "category": "fidel",
+      "theme": "syllabary",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "A1",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      }
+    },
+    {
+      "id": "A1-Fidel-MA",
+      "module": "units/A1-Fidel-MA.json",
+      "category": "fidel",
+      "theme": "syllabary",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "A1",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      }
+    },
+    {
+      "id": "A1-Fidel-SA",
+      "module": "units/A1-Fidel-SA.json",
+      "category": "fidel",
+      "theme": "syllabary",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "A1",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      }
+    },
+    {
+      "id": "A1-Fidel-QA",
+      "module": "units/A1-Fidel-QA.json",
+      "category": "fidel",
+      "theme": "syllabary",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "10+",
+        "cefr": "A1",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      },
+      "recommended": {
+        "age": "10+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      }
+    },
+    {
+      "id": "A1-Fidel-NA",
+      "module": "units/A1-Fidel-NA.json",
+      "category": "fidel",
+      "theme": "syllabary",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "A1",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      }
+    },
+    {
+      "id": "A1-Drills-Syllables",
+      "module": "units/A1-Drills-Syllables.json",
+      "category": "drills",
+      "theme": "syllabary",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "10+",
+        "cefr": "A1",
+        "goals": [
+          "alphabet",
+          "practice"
+        ]
+      },
+      "recommended": {
+        "age": "10+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "practice"
+        ]
+      }
+    },
+    {
+      "id": "A1-Vocab-Greetings",
+      "module": "units/A1-Vocab-Greetings.json",
+      "category": "vocabulary",
+      "theme": "greetings",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1",
+        "goals": [
+          "conversation",
+          "travel"
+        ]
+      },
+      "recommended": {
+        "age": "12+",
+        "difficulty": "beginner",
+        "goals": [
+          "conversation",
+          "travel"
+        ]
+      }
+    },
+    {
+      "id": "A1-Vocab-Food",
+      "module": "units/A1-Vocab-Food.json",
+      "category": "vocabulary",
+      "theme": "food",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1",
+        "goals": [
+          "travel",
+          "daily-life"
+        ]
+      },
+      "recommended": {
+        "age": "12+",
+        "difficulty": "beginner",
+        "goals": [
+          "travel",
+          "daily-life"
+        ]
+      }
+    },
+    {
+      "id": "A1-Grammar-Pronouns",
+      "module": "units/A1-Grammar-Pronouns.json",
+      "category": "grammar",
+      "theme": "pronouns",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1",
+        "goals": [
+          "grammar",
+          "fluency"
+        ]
+      },
+      "recommended": {
+        "age": "12+",
+        "difficulty": "beginner",
+        "goals": [
+          "grammar",
+          "fluency"
+        ]
+      }
+    },
+    {
+      "id": "A1-Story-Merkato",
+      "module": "units/A1-Story-Merkato.json",
+      "category": "story",
+      "theme": "culture",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "12+",
+        "cefr": "A1",
+        "goals": [
+          "culture",
+          "listening"
+        ]
+      },
+      "recommended": {
+        "age": "12+",
+        "difficulty": "beginner",
+        "goals": [
+          "culture",
+          "listening"
+        ]
+      }
+    }
   ]
 }
