@@ -1,0 +1,321 @@
+{
+  "id": "L3-Grammar-Connectors",
+  "title": "Level 3 Grammar – Connectors and Linking Words",
+  "description": "Master transitional words that connect ideas in longer Amharic sentences for storytelling and debate.",
+  "metadata": {
+    "difficulty": "advanced",
+    "ageRange": "14+",
+    "cefr": "B1",
+    "goals": [
+      "grammar",
+      "writing",
+      "fluency"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Sequencing Events",
+      "metadata": {
+        "difficulty": "advanced",
+        "ageRange": "14+",
+        "cefr": "B1"
+      },
+      "items": [
+        {
+          "id": "L3-Grammar-Connectors:L1:I1",
+          "type": "learn",
+          "prompt": "Study the connector በመጀመሪያ (first of all).",
+          "word": "በመጀመሪያ",
+          "latin": "bämäjämäräya",
+          "meaning": "first of all",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level3/connectors/bemajameriya.m4a",
+            "label": "Native speaker — በመጀመሪያ"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Hear how to introduce the first point.",
+            "am": "መጀመሪያ ነጥብን ለማቅረብ በመጀመሪያን ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Imagine lining up events. Say በመጀመሪያ for the first one!",
+            "adultNotes": "Discuss how connectors soften transitions and help structure narratives."
+          }
+        },
+        {
+          "id": "L3-Grammar-Connectors:L1:I2",
+          "type": "learn",
+          "prompt": "Practice ከዚያ በኋላ (after that).",
+          "word": "ከዚያ በኋላ",
+          "latin": "käziya bäwäla",
+          "meaning": "after that",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level3/connectors/kezia-bewala.m4a",
+            "label": "Native speaker — ከዚያ በኋላ"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Connect to the next event with käziya bäwäla.",
+            "am": "ቀጣይ ክፍልን ለማቀራረብ ከዚያ በኋላ ይጠቀሙ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Say it while moving your hand forward to show the next step!",
+            "adultNotes": "Highlight preposition ከ and emphasize vowel reduction when spoken quickly."
+          }
+        },
+        {
+          "id": "L3-Grammar-Connectors:L1:I3",
+          "type": "choice",
+          "prompt": "Which connector signals the final point?",
+          "choices": [
+            "በመጨረሻ",
+            "ከዚያ በኋላ",
+            "እንዲሁም",
+            "ስለዚህ"
+          ],
+          "answer": "በመጨረሻ",
+          "distractors": [
+            "ከዚያ በኋላ",
+            "እንዲሁም",
+            "ስለዚህ"
+          ],
+          "localizations": {
+            "en": "Select the phrase meaning ‘finally’.",
+            "am": "‘በመጨረሻ’ ማለት ያለውን ሐረግ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Look for the connector you use at the end of a story!",
+            "adultNotes": "Contrast final markers like በመጨረሻ with additive connectors እንዲሁም."
+          }
+        },
+        {
+          "id": "L3-Grammar-Connectors:L1:I4",
+          "type": "build",
+          "prompt": "Arrange the sequence phrase በመጀመሪያ እንጀራ አብቅርብ ከዚያ በኋላ ወጥ አመጣ (First serve injera, after that bring stew).",
+          "target": "በመጀመሪያ እንጀራ አብቅርብ ከዚያ በኋላ ወጥ አመጣ",
+          "pieces": [
+            "በመጀመሪያ",
+            "እንጀራ አብቅርብ",
+            "ከዚያ በኋላ",
+            "ወጥ አመጣ",
+            "አሁን"
+          ],
+          "distractors": [
+            "አሁን"
+          ],
+          "localizations": {
+            "en": "Build a sentence sequencing serving injera then stew.",
+            "am": "እንጀራን መጀመሪያ ለማቅረብ ቀጣዩንም ወጥ ለማመጣት የሚያሳይ ሐረግ ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Put the steps in order like you're serving dinner!",
+            "adultNotes": "Discuss imperative forms አብቅርብ/አመጣ and how connectors frame instructions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Explaining Reasons",
+      "metadata": {
+        "difficulty": "advanced",
+        "ageRange": "14+",
+        "cefr": "B1"
+      },
+      "items": [
+        {
+          "id": "L3-Grammar-Connectors:L2:I1",
+          "type": "learn",
+          "prompt": "Learn the causal connector ስለዚህ (therefore).",
+          "word": "ስለዚህ",
+          "latin": "sɨlɨzih",
+          "meaning": "therefore",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level3/connectors/silezih.m4a",
+            "label": "Native speaker — ስለዚህ"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Use sɨlɨzih to give a conclusion.",
+            "am": "አጠቃላይ ምክንያት ለመስጠት ስለዚህ ተጠቀሙ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Say ስለዚህ when you want to tell why something happens.",
+            "adultNotes": "Compare with other logical connectors like ስለዚያ and discuss nuance."
+          }
+        },
+        {
+          "id": "L3-Grammar-Connectors:L2:I2",
+          "type": "choice",
+          "prompt": "Which connector best links contrasting ideas?",
+          "choices": [
+            "ነገር ግን",
+            "ስለዚህ",
+            "በመጀመሪያ",
+            "እንዲሁም"
+          ],
+          "answer": "ነገር ግን",
+          "distractors": [
+            "ስለዚህ",
+            "በመጀመሪያ",
+            "እንዲሁም"
+          ],
+          "localizations": {
+            "en": "Select the phrase meaning ‘however’.",
+            "am": "‘ነገር ግን’ ማለት ያለውን ሐረግ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Find the connector that means ‘but’.",
+            "adultNotes": "Explain how ነገር ግን softens disagreement in formal speech."
+          }
+        },
+        {
+          "id": "L3-Grammar-Connectors:L2:I3",
+          "type": "build",
+          "prompt": "Arrange the sentence እኔ ተመኘሁ ነገር ግን ጊዜ አልነበረኝ (I wanted to, however I had no time).",
+          "target": "እኔ ተመኘሁ ነገር ግን ጊዜ አልነበረኝ",
+          "pieces": [
+            "እኔ ተመኘሁ",
+            "ነገር ግን",
+            "ጊዜ",
+            "አልነበረኝ",
+            "አሁን"
+          ],
+          "distractors": [
+            "አሁን"
+          ],
+          "localizations": {
+            "en": "Build a contrast sentence using nägär gən.",
+            "am": "እኔ ተመኘሁ ነገር ግን ጊዜ አልነበረኝ የሚለውን ሐረግ ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Arrange the parts, then shrug like you ran out of time!",
+            "adultNotes": "Review the negative past አል...ነበረኝ and how the connector sits between clauses."
+          }
+        },
+        {
+          "id": "L3-Grammar-Connectors:L2:I4",
+          "type": "choice",
+          "prompt": "Which connector adds an additional supporting idea?",
+          "choices": [
+            "እንዲሁም",
+            "ስለዚህ",
+            "ነገር ግን",
+            "ምክንያቱም"
+          ],
+          "answer": "እንዲሁም",
+          "distractors": [
+            "ስለዚህ",
+            "ነገር ግን",
+            "ምክንያቱም"
+          ],
+          "localizations": {
+            "en": "Choose the connector that means ‘as well’ or ‘in addition’.",
+            "am": "‘እንዲሁም’ ተጨማሪነትን የሚያሳይ ሐረግ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "14+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "14+",
+              "min": 14
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Look for the connector that adds more information.",
+            "adultNotes": "Contrast additive እንዲሁም with causal ስለዚህ to avoid mixing logical relations."
+          }
+        }
+      ]
+    }
+  ]
+}
