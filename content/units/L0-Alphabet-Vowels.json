@@ -1,0 +1,186 @@
+{
+  "id": "L0-Alphabet-Vowels",
+  "title": "Alphabet – Vowel Variations",
+  "description": "Practice the vowel shifts across the ሀ series to build listening awareness.",
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "8+",
+    "cefr": "pre-A1",
+    "goals": [
+      "alphabet",
+      "listening"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Hear the Vowels",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "pre-A1"
+      },
+      "items": [
+        {
+          "id": "L0-Alphabet-Vowels:L1:I1",
+          "type": "learn",
+          "prompt": "Listen to ሂ and note the ee sound.",
+          "char": "ሂ",
+          "latin": "hi",
+          "meaning": "sound hee",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/l0/hi.m4a",
+            "label": "Native speaker – ሂ (hi)"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Listen to the fidel ሂ.",
+            "am": "ፊደል ሂን ያዳምጡ እና ይድገሙ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Stretch the ee sound as you point to ሂ.",
+            "adultNotes": "Help learners contrast the tight vowel in ሂ with the open sound of ሀ."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Vowels:L1:I2",
+          "type": "learn",
+          "prompt": "Hear the broad sound of ሄ.",
+          "char": "ሄ",
+          "latin": "hé",
+          "meaning": "sound hay",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/l0/he.m4a",
+            "label": "Native speaker – ሄ (hé)"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Practice saying ሄ.",
+            "am": "ፊደል ሄን በድምጽ ይድገሙ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Glide your hand forward as you say the long \"hé\" sound.",
+            "adultNotes": "Encourage exaggerating the vowel glide to feel the difference from ሂ."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Vowels:L1:I3",
+          "type": "choice",
+          "prompt": "Which fidel matches the long hé sound?",
+          "choices": [
+            "ሁ",
+            "ሂ",
+            "ሄ",
+            "ህ"
+          ],
+          "answer": "ሄ",
+          "distractors": [
+            "ሁ",
+            "ሂ",
+            "ህ"
+          ],
+          "localizations": {
+            "en": "Choose the fidel that sounds like hé.",
+            "am": "የ\"hé\" ድምጽ ያለውን ፊደል ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Listen for the long vowel and tap the matching letter.",
+            "adultNotes": "Prompt learners to hum the hé sound quietly before choosing."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Vowels:L1:I4",
+          "type": "build",
+          "prompt": "Put the syllables ሂሄ in order.",
+          "target": "ሂሄ",
+          "pieces": [
+            "ሄ",
+            "ሂ",
+            "ሁ"
+          ],
+          "distractors": [
+            "ሁ"
+          ],
+          "localizations": {
+            "en": "Build the sequence hi-hé.",
+            "am": "ሂ እና ሄን በትክክል ያያዙ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Line up the letters as you sing hi then hé!",
+            "adultNotes": "Encourage self-checking by reading the final pair aloud."
+          }
+        }
+      ],
+      "scaffolding": {
+        "kidCopy": "Point to each vowel shape as you sing the sounds.",
+        "adultNotes": "Contrast short and long vowel qualities to sharpen listening."
+      },
+      "recommended": {
+        "age": {
+          "label": "8+",
+          "min": 8
+        },
+        "difficulty": "beginner"
+      }
+    }
+  ],
+  "recommended": {
+    "age": {
+      "label": "8+",
+      "min": 8
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "alphabet",
+      "listening"
+    ]
+  }
+}

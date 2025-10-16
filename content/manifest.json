@@ -2,6 +2,75 @@
   "version": 1,
   "units": [
     {
+      "id": "L0-Alphabet-Intro",
+      "module": "units/L0-Alphabet-Intro.json",
+      "category": "fidel",
+      "theme": "foundations",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "pre-A1",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "foundation"
+        ]
+      }
+    },
+    {
+      "id": "L0-Alphabet-Vowels",
+      "module": "units/L0-Alphabet-Vowels.json",
+      "category": "fidel",
+      "theme": "listening",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "pre-A1",
+        "goals": [
+          "alphabet",
+          "listening"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "listening"
+        ]
+      }
+    },
+    {
+      "id": "L0-Alphabet-Blends",
+      "module": "units/L0-Alphabet-Blends.json",
+      "category": "fidel",
+      "theme": "reading",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "pre-A1",
+        "goals": [
+          "alphabet",
+          "reading"
+        ]
+      },
+      "recommended": {
+        "age": "8+",
+        "difficulty": "beginner",
+        "goals": [
+          "alphabet",
+          "reading"
+        ]
+      }
+    },
+    {
       "id": "A1-Fidel-HA",
       "module": "units/A1-Fidel-HA.json",
       "category": "fidel",

@@ -1,0 +1,186 @@
+{
+  "id": "L0-Alphabet-Blends",
+  "title": "Alphabet – Blend and Read",
+  "description": "Blend fidel syllables together to read short practice words.",
+  "metadata": {
+    "difficulty": "beginner",
+    "ageRange": "8+",
+    "cefr": "pre-A1",
+    "goals": [
+      "alphabet",
+      "reading"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Blend Simple Words",
+      "metadata": {
+        "difficulty": "beginner",
+        "ageRange": "8+",
+        "cefr": "pre-A1"
+      },
+      "items": [
+        {
+          "id": "L0-Alphabet-Blends:L1:I1",
+          "type": "learn",
+          "prompt": "Blend ሀ and በ to read ሀበ.",
+          "word": "ሀበ",
+          "latin": "habä",
+          "meaning": "ha-be blend",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/l0/habe.m4a",
+            "label": "Native speaker – ሀበ"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Blend ሀበ slowly.",
+            "am": "ሀን ከበ ጋር በማጣመር ሀበ ይንብቡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Say hä… then bä… now slide them together: hä-bä!",
+            "adultNotes": "Guide learners to connect syllables smoothly while tracking each fidel."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Blends:L1:I2",
+          "type": "learn",
+          "prompt": "Blend ሄ and ም to read ሄም.",
+          "word": "ሄም",
+          "latin": "hém",
+          "meaning": "word hém",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/fidel/l0/hem.m4a",
+            "label": "Native speaker – ሄም"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Practice reading ሄም.",
+            "am": "ሄን ከም ጋር ያጣመሩ እና ሄም ይንብቡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap each letter, then say them together: hé-m!",
+            "adultNotes": "Encourage students to notice the nasal ending while keeping the long vowel."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Blends:L1:I3",
+          "type": "choice",
+          "prompt": "Which word reads as hä-bä?",
+          "choices": [
+            "ሀበ",
+            "ሄም",
+            "ሁበ",
+            "ሂማ"
+          ],
+          "answer": "ሀበ",
+          "distractors": [
+            "ሄም",
+            "ሁበ",
+            "ሂማ"
+          ],
+          "localizations": {
+            "en": "Pick the blend that sounds hä-bä.",
+            "am": "\"hä-bä\" ድምጽ ያለውን ቃል ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Sound out hä-bä aloud, then tap the matching word.",
+            "adultNotes": "Prompt a quick finger-trace under each option while blending the sounds."
+          }
+        },
+        {
+          "id": "L0-Alphabet-Blends:L1:I4",
+          "type": "build",
+          "prompt": "Arrange the pieces to spell ሄም.",
+          "target": "ሄም",
+          "pieces": [
+            "ሄ",
+            "ም",
+            "ሀ"
+          ],
+          "distractors": [
+            "ሀ"
+          ],
+          "localizations": {
+            "en": "Build the word hém.",
+            "am": "ሄን ከም ጋር ማጣመር በማድረግ ሄም ይሠሩ."
+          },
+          "metadata": {
+            "difficulty": "beginner",
+            "ageRange": "8+",
+            "cefr": "pre-A1"
+          },
+          "recommended": {
+            "age": {
+              "label": "8+",
+              "min": 8
+            },
+            "difficulty": "beginner"
+          },
+          "scaffolding": {
+            "kidCopy": "Place ሄ first, then add ም to finish hém!",
+            "adultNotes": "Encourage learners to read the result and check for smooth blending."
+          }
+        }
+      ],
+      "scaffolding": {
+        "kidCopy": "Blend each pair like a small song: hä-bä, hé-m!",
+        "adultNotes": "Model blending slowly, then speed up together for fluent reading."
+      },
+      "recommended": {
+        "age": {
+          "label": "8+",
+          "min": 8
+        },
+        "difficulty": "beginner"
+      }
+    }
+  ],
+  "recommended": {
+    "age": {
+      "label": "8+",
+      "min": 8
+    },
+    "difficulty": "beginner",
+    "goals": [
+      "alphabet",
+      "reading"
+    ]
+  }
+}
