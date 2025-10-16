@@ -1,0 +1,317 @@
+{
+  "id": "L1-Vocabulary-Greetings",
+  "title": "Level 1 Vocabulary – Social Greetings",
+  "description": "Expand everyday greetings with time-of-day phrases, respectful replies, and practical expressions for meeting new people.",
+  "metadata": {
+    "difficulty": "intermediate",
+    "ageRange": "12+",
+    "cefr": "A2",
+    "goals": [
+      "conversation",
+      "listening",
+      "culture"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Warm Introductions",
+      "metadata": {
+        "difficulty": "intermediate",
+        "ageRange": "12+",
+        "cefr": "A2"
+      },
+      "items": [
+        {
+          "id": "L1-Vocabulary-Greetings:L1:I1",
+          "type": "learn",
+          "prompt": "Learn the morning greeting እንዴት አየህ ዛሬ? (How did you wake up today?).",
+          "word": "እንዴት አየህ ዛሬ?",
+          "latin": "endet ayäh zare?",
+          "meaning": "How did you wake up today? (to a male)",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level1/greetings/endet-ayeh-zare.m4a",
+            "label": "Native speaker — እንዴት አየህ ዛሬ?"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Learn the polite morning question endet ayäh zare?",
+            "am": "የጠዋት ሰላምታ እንዴት አየህ ዛሬ? ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Say the phrase slowly and smile! Clap once for each word to feel the rhythm.",
+            "adultNotes": "This question literally means ‘How did you see today?’ and is a polite morning greeting. Encourage learners to notice tone and rising intonation."
+          }
+        },
+        {
+          "id": "L1-Vocabulary-Greetings:L1:I2",
+          "type": "learn",
+          "prompt": "Practice the respectful reply እግዚአብሔር ይመስገን (Thanks be to God).",
+          "word": "እግዚአብሔር ይመስገን",
+          "latin": "əgzi'abher yiməsɡən",
+          "meaning": "Thanks be to God",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level1/greetings/egziabher-yimesgen.m4a",
+            "label": "Native speaker — እግዚአብሔር ይመስገን"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Hear the response əgzi'abher yiməsɡən.",
+            "am": "የመልስ እግዚአብሔር ይመስገንን ይስሙ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Repeat each word clearly. Try tracing the air with your hand while you speak!",
+            "adultNotes": "Discuss how religious expressions commonly appear in daily greetings. Model a respectful tone and pause between clauses."
+          }
+        },
+        {
+          "id": "L1-Vocabulary-Greetings:L1:I3",
+          "type": "choice",
+          "prompt": "Which phrase is used as a morning greeting?",
+          "choices": [
+            "እንዴት አየህ ዛሬ?",
+            "እባክህ ውሃ ትሰጠኝ?",
+            "በዓል ሰላም ይሁንላችሁ",
+            "እንዴት ሄደች ቀንሽ?"
+          ],
+          "answer": "እንዴት አየህ ዛሬ?",
+          "distractors": [
+            "እባክህ ውሃ ትሰጠኝ?",
+            "በዓል ሰላም ይሁንላችሁ",
+            "እንዴት ሄደች ቀንሽ?"
+          ],
+          "localizations": {
+            "en": "Select the expression that greets someone in the morning.",
+            "am": "የጠዋት ሰላምታን የሚያመለክተውን ሐረግ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the phrase you would say at sunrise!",
+            "adultNotes": "Prompt learners to scan for time-of-day clues like ዛሬ (today) or context-specific verbs."
+          }
+        },
+        {
+          "id": "L1-Vocabulary-Greetings:L1:I4",
+          "type": "build",
+          "prompt": "Arrange the pieces to form the evening greeting እንዴት ዋልህ?",
+          "target": "እንዴት ዋልህ?",
+          "pieces": [
+            "እንዴት",
+            "ዋልህ?",
+            "ማልሻ"
+          ],
+          "distractors": [
+            "ማልሻ"
+          ],
+          "localizations": {
+            "en": "Build the evening question endet wälh?",
+            "am": "የማታ ሰላምታ እንዴት ዋልህ? ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Put the pieces together, then read it aloud!",
+            "adultNotes": "Discuss how the verb ዋል (to spend the day) changes with person endings."
+          }
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Making Connections",
+      "metadata": {
+        "difficulty": "intermediate",
+        "ageRange": "12+",
+        "cefr": "A2"
+      },
+      "items": [
+        {
+          "id": "L1-Vocabulary-Greetings:L2:I1",
+          "type": "learn",
+          "prompt": "Study the introduction phrase ይህ የኔ ጓደኛ ነው (This is my friend).",
+          "word": "ይህ የኔ ጓደኛ ነው",
+          "latin": "yih yäne gwadenya näw",
+          "meaning": "This is my friend",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level1/greetings/yih-yane-gwadenya-new.m4a",
+            "label": "Native speaker — ይህ የኔ ጓደኛ ነው"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Learn to introduce a friend politely.",
+            "am": "ጓደኛን በአማርኛ እንዴት እንደሚያስተውሉ ይማሩ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Point to a friend as you say the sentence.",
+            "adultNotes": "Explain possession with የኔ and how demonstratives like ይህ set context."
+          }
+        },
+        {
+          "id": "L1-Vocabulary-Greetings:L2:I2",
+          "type": "choice",
+          "prompt": "Choose the phrase that politely asks for someone's name.",
+          "choices": [
+            "ስምህ ማን ነው?",
+            "ምን ይደረግ?",
+            "እባክህ ተመልከት",
+            "ምን ጊዜ ትመለሳለህ?"
+          ],
+          "answer": "ስምህ ማን ነው?",
+          "distractors": [
+            "ምን ይደረግ?",
+            "እባክህ ተመልከት",
+            "ምን ጊዜ ትመለሳለህ?"
+          ],
+          "localizations": {
+            "en": "Select the question asking ‘What is your name?’ (to a male).",
+            "am": "ስምህ ማን ነው? የሚለውን ጥያቄ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap the question you would ask when meeting someone.",
+            "adultNotes": "Note the gendered suffix and invite learners to consider the feminine version ስምሽ."
+          }
+        },
+        {
+          "id": "L1-Vocabulary-Greetings:L2:I3",
+          "type": "build",
+          "prompt": "Arrange the polite farewell በሰላም ተመለስ (Return in peace).",
+          "target": "በሰላም ተመለስ",
+          "pieces": [
+            "በሰላም",
+            "ተመለስ",
+            "አዲስ"
+          ],
+          "distractors": [
+            "አዲስ"
+          ],
+          "localizations": {
+            "en": "Build the farewell bäsäläm tämäläs.",
+            "am": "የሰላም መመለሻ በሰላም ተመለስ ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Snap the pieces together and wave goodbye!",
+            "adultNotes": "Encourage learners to imagine a leave-taking scenario and practice tone."
+          }
+        },
+        {
+          "id": "L1-Vocabulary-Greetings:L2:I4",
+          "type": "choice",
+          "prompt": "What is the appropriate response to እንዴት ዋልሽ? (How was your day? to a female)",
+          "choices": [
+            "ሰላም ነበር",
+            "እባክህ ተቀመጥ",
+            "በምን ተጠቀምክ?",
+            "ለትንሳኤ ተዘጋጅቻለሁ"
+          ],
+          "answer": "ሰላም ነበር",
+          "distractors": [
+            "እባክህ ተቀመጥ",
+            "በምን ተጠቀምክ?",
+            "ለትንሳኤ ተዘጋጅቻለሁ"
+          ],
+          "localizations": {
+            "en": "Choose the calm reply ‘It was peaceful.’",
+            "am": "እንዴት ዋልሽ? ለሚለው ጥያቄ የሚስማማውን መልስ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "intermediate",
+            "ageRange": "12+",
+            "cefr": "A2"
+          },
+          "recommended": {
+            "age": {
+              "label": "12+",
+              "min": 12
+            },
+            "difficulty": "intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Look for a peaceful answer!",
+            "adultNotes": "Highlight culturally expected replies such as ‘It was peaceful’ regardless of daily challenges."
+          }
+        }
+      ]
+    }
+  ]
+}

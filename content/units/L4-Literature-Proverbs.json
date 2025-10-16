@@ -1,0 +1,253 @@
+{
+  "id": "L4-Literature-Proverbs",
+  "title": "Level 4 Literature – Wisdom Proverbs",
+  "description": "Interpret classic Amharic proverbs, their imagery, and social lessons for advanced comprehension.",
+  "metadata": {
+    "difficulty": "advanced",
+    "ageRange": "15+",
+    "cefr": "B2",
+    "goals": [
+      "literature",
+      "culture",
+      "critical-thinking"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Understanding Imagery",
+      "metadata": {
+        "difficulty": "advanced",
+        "ageRange": "15+",
+        "cefr": "B2"
+      },
+      "items": [
+        {
+          "id": "L4-Literature-Proverbs:L1:I1",
+          "type": "learn",
+          "prompt": "Explore the proverb ጥሩ ቃል በትንሽ ቦታ ይቆያል (A good word remains even in a small space).",
+          "text": "ጥሩ ቃል በትንሽ ቦታ ይቆያል",
+          "latin": "ṭɨru qal bätɨnɨš bota yiqoyal",
+          "meaning": "Kind words endure regardless of humble beginnings.",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level4/proverbs/teru-qal-betinish.m4a",
+            "label": "Native speaker — ጥሩ ቃል በትንሽ ቦታ ይቆያል"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Listen to the proverb about the lasting power of kind speech.",
+            "am": "ጥሩ ቃል በትንሽ ቦታ ይቆያል በሚለው ምሳሌ የቃላት ኃይልን ያስተውሉ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "15+",
+            "cefr": "B2"
+          },
+          "recommended": {
+            "age": {
+              "label": "15+",
+              "min": 15
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Say the proverb softly and think about how words can stay in someone's heart.",
+            "adultNotes": "Discuss metaphor and invite learners to provide examples of uplifting speech shaping community trust."
+          }
+        },
+        {
+          "id": "L4-Literature-Proverbs:L1:I2",
+          "type": "choice",
+          "prompt": "What image does the proverb ጥሩ ቃል በትንሽ ቦታ ይቆያል evoke?",
+          "choices": [
+            "A small container holding treasured words",
+            "A heavy rain washing everything",
+            "A roaring lion defending land",
+            "A traveler crossing a desert"
+          ],
+          "answer": "A small container holding treasured words",
+          "distractors": [
+            "A heavy rain washing everything",
+            "A roaring lion defending land",
+            "A traveler crossing a desert"
+          ],
+          "localizations": {
+            "en": "Pick the imagery that best matches the proverb.",
+            "am": "ምሳሌውን ለሚያመለክተው ምስል ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "15+",
+            "cefr": "B2"
+          },
+          "recommended": {
+            "age": {
+              "label": "15+",
+              "min": 15
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Imagine a tiny jar keeping beautiful words safe.",
+            "adultNotes": "Encourage visualization exercises to connect literal and figurative meaning."
+          }
+        },
+        {
+          "id": "L4-Literature-Proverbs:L1:I3",
+          "type": "build",
+          "prompt": "Arrange the explanation ይህ ምሳሌ ትንሽ ጀመርን ቢሆንም ጥሩ ቃል ቆይታ እንዳለው ያሳያል (It shows kind words last even when we start small).",
+          "target": "ይህ ምሳሌ ትንሽ ጀመርን ቢሆንም ጥሩ ቃል ቆይታ እንዳለው ያሳያል",
+          "pieces": [
+            "ይህ ምሳሌ",
+            "ትንሽ ጀመርን ቢሆንም",
+            "ጥሩ ቃል",
+            "ቆይታ እንዳለው",
+            "ያሳያል",
+            "ሌላ"
+          ],
+          "distractors": [
+            "ሌላ"
+          ],
+          "localizations": {
+            "en": "Build a sentence explaining the proverb's meaning.",
+            "am": "ምሳሌው ምን እንደሚያመለክት የሚገልጽ ሐረግ ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "15+",
+            "cefr": "B2"
+          },
+          "recommended": {
+            "age": {
+              "label": "15+",
+              "min": 15
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Put the pieces in order, then explain the proverb to a friend.",
+            "adultNotes": "Guide paraphrasing with attention to concessive clause ቢሆንም showing contrast."
+          }
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Applying Wisdom",
+      "metadata": {
+        "difficulty": "advanced",
+        "ageRange": "15+",
+        "cefr": "B2"
+      },
+      "items": [
+        {
+          "id": "L4-Literature-Proverbs:L2:I1",
+          "type": "learn",
+          "prompt": "Hear the proverb ድንጋይ የሚወርድበት በረዶ ይቀራል (Where a stone falls, hail remains).",
+          "text": "ድንጋይ የሚወርድበት በረዶ ይቀራል",
+          "latin": "dɨngay yämïwärdbät bärädo yiqäral",
+          "meaning": "Actions leave traces in the places they happen.",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level4/proverbs/dingay-beredo.m4a",
+            "label": "Native speaker — ድንጋይ የሚወርድበት በረዶ ይቀራል"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Listen for the proverb about lasting consequences.",
+            "am": "ድንጋይ የሚወርድበት በረዶ ይቀራል የሚለውን ምሳሌ ያድምጡ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "15+",
+            "cefr": "B2"
+          },
+          "recommended": {
+            "age": {
+              "label": "15+",
+              "min": 15
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Tap along as you hear the stone fall and the hail remain.",
+            "adultNotes": "Invite discussion on cause-and-effect relationships in community actions."
+          }
+        },
+        {
+          "id": "L4-Literature-Proverbs:L2:I2",
+          "type": "choice",
+          "prompt": "Which situation fits the proverb ድንጋይ የሚወርድበት በረዶ ይቀራል?",
+          "choices": [
+            "Helping neighbors builds trust that stays",
+            "Running quickly to catch a bus",
+            "Buying vegetables at a market",
+            "Watching the rain from a window"
+          ],
+          "answer": "Helping neighbors builds trust that stays",
+          "distractors": [
+            "Running quickly to catch a bus",
+            "Buying vegetables at a market",
+            "Watching the rain from a window"
+          ],
+          "localizations": {
+            "en": "Select the scenario that shows lasting results.",
+            "am": "ረጅም ጊዜ የሚቆይ ውጤት የሚያሳይ ሁኔታን ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "15+",
+            "cefr": "B2"
+          },
+          "recommended": {
+            "age": {
+              "label": "15+",
+              "min": 15
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Think of a time when a good deed left a mark.",
+            "adultNotes": "Encourage connecting moral lessons to modern civic engagement."
+          }
+        },
+        {
+          "id": "L4-Literature-Proverbs:L2:I3",
+          "type": "build",
+          "prompt": "Arrange the reflection ማንኛውም ተግባር ቦታውን ሊለውጥ ይችላል እርስዎም እንዲሁ ጥሩ ውጤት ይተዉ (Every action can change its place; leave a good result).",
+          "target": "ማንኛውም ተግባር ቦታውን ሊለውጥ ይችላል እርስዎም እንዲሁ ጥሩ ውጤት ይተዉ",
+          "pieces": [
+            "ማንኛውም ተግባር",
+            "ቦታውን ሊለውጥ ይችላል",
+            "እርስዎም እንዲሁ",
+            "ጥሩ ውጤት",
+            "ይተዉ",
+            "በፍጥነት"
+          ],
+          "distractors": [
+            "በፍጥነት"
+          ],
+          "localizations": {
+            "en": "Build a call to action inspired by the proverb.",
+            "am": "ምሳሌውን ተከትሎ ጥሩ ውጤት እንዲቀር የሚያበረታታ ሐረግ ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "advanced",
+            "ageRange": "15+",
+            "cefr": "B2"
+          },
+          "recommended": {
+            "age": {
+              "label": "15+",
+              "min": 15
+            },
+            "difficulty": "advanced"
+          },
+          "scaffolding": {
+            "kidCopy": "Put the pieces together and challenge yourself to leave a good mark today!",
+            "adultNotes": "Encourage synthesis by turning the proverb into a motivational statement for civic responsibility."
+          }
+        }
+      ]
+    }
+  ]
+}

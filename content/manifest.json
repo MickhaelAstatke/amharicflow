@@ -322,6 +322,106 @@
           "listening"
         ]
       }
+    },
+    {
+      "id": "L1-Vocabulary-Greetings",
+      "module": "units/L1-Vocabulary-Greetings.json",
+      "category": "vocabulary",
+      "theme": "greetings",
+      "metadata": {
+        "difficulty": "intermediate",
+        "ageRange": "12+",
+        "cefr": "A2",
+        "goals": [
+          "conversation",
+          "listening",
+          "culture"
+        ]
+      },
+      "recommended": {
+        "age": "12+",
+        "difficulty": "intermediate",
+        "goals": [
+          "conversation",
+          "listening",
+          "culture"
+        ]
+      }
+    },
+    {
+      "id": "L2-Daily-Life-Market",
+      "module": "units/L2-Daily-Life-Market.json",
+      "category": "daily-life",
+      "theme": "market",
+      "metadata": {
+        "difficulty": "upper-intermediate",
+        "ageRange": "13+",
+        "cefr": "B1",
+        "goals": [
+          "conversation",
+          "listening",
+          "culture"
+        ]
+      },
+      "recommended": {
+        "age": "13+",
+        "difficulty": "upper-intermediate",
+        "goals": [
+          "conversation",
+          "listening",
+          "culture"
+        ]
+      }
+    },
+    {
+      "id": "L3-Grammar-Connectors",
+      "module": "units/L3-Grammar-Connectors.json",
+      "category": "grammar",
+      "theme": "connectors",
+      "metadata": {
+        "difficulty": "advanced",
+        "ageRange": "14+",
+        "cefr": "B1",
+        "goals": [
+          "grammar",
+          "writing",
+          "fluency"
+        ]
+      },
+      "recommended": {
+        "age": "14+",
+        "difficulty": "advanced",
+        "goals": [
+          "grammar",
+          "writing",
+          "fluency"
+        ]
+      }
+    },
+    {
+      "id": "L4-Literature-Proverbs",
+      "module": "units/L4-Literature-Proverbs.json",
+      "category": "literature",
+      "theme": "proverbs",
+      "metadata": {
+        "difficulty": "advanced",
+        "ageRange": "15+",
+        "cefr": "B2",
+        "goals": [
+          "literature",
+          "culture",
+          "critical-thinking"
+        ]
+      },
+      "recommended": {
+        "age": "15+",
+        "difficulty": "advanced",
+        "goals": [
+          "literature",
+          "culture",
+          "critical-thinking"
+        ]
+      }
     }
   ]
 }

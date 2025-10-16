@@ -1,0 +1,319 @@
+{
+  "id": "L2-Daily-Life-Market",
+  "title": "Level 2 Daily Life – At the Market",
+  "description": "Navigate bargaining, quantities, and polite negotiations in a bustling Ethiopian market.",
+  "metadata": {
+    "difficulty": "upper-intermediate",
+    "ageRange": "13+",
+    "cefr": "B1",
+    "goals": [
+      "conversation",
+      "listening",
+      "culture"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Finding Produce",
+      "metadata": {
+        "difficulty": "upper-intermediate",
+        "ageRange": "13+",
+        "cefr": "B1"
+      },
+      "items": [
+        {
+          "id": "L2-Daily-Life-Market:L1:I1",
+          "type": "learn",
+          "prompt": "Learn to ask for fresh tomatoes with ቲማቲም አለ?",
+          "word": "ቲማቲም አለ?",
+          "latin": "timatim allä?",
+          "meaning": "Do you have tomatoes?",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level2/market/timatim-ale.m4a",
+            "label": "Native speaker — ቲማቲም አለ?"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Ask a vendor if tomatoes are available.",
+            "am": "ሸማቾችን ቲማቲም አለ? ብለው ይጠይቁ."
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Pretend you see tomatoes. Point and ask for them politely!",
+            "adultNotes": "Model respectful intonation. Discuss how product names often stay in the singular when requesting availability."
+          }
+        },
+        {
+          "id": "L2-Daily-Life-Market:L1:I2",
+          "type": "learn",
+          "prompt": "Hear the vendor's response አለ ምን መጠን ትፈልጋለህ?",
+          "word": "አለ ምን መጠን ትፈልጋለህ?",
+          "latin": "allä mən mäṭän təfäligaläh?",
+          "meaning": "Yes, how much do you want? (to a male)",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level2/market/ale-men-metan.m4a",
+            "label": "Native speaker — አለ ምን መጠን ትፈልጋለህ?"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Listen for the question about quantity.",
+            "am": "የመጠን ጥያቄን አድምጡ።"
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Answer with your hands to show a small or big amount!",
+            "adultNotes": "Highlight verb agreement for masculine form and invite learners to adapt for feminine customers."
+          }
+        },
+        {
+          "id": "L2-Daily-Life-Market:L1:I3",
+          "type": "choice",
+          "prompt": "Which expression means ‘Give me a kilo, please’?",
+          "choices": [
+            "አንድ ኪሎ ስጠኝ እባክህ",
+            "አሁን መመለስ አልቻልኩም",
+            "ቲማቲም አልፈልግም",
+            "ብዙ ሰዎች አሉ"
+          ],
+          "answer": "አንድ ኪሎ ስጠኝ እባክህ",
+          "distractors": [
+            "አሁን መመለስ አልቻልኩም",
+            "ቲማቲም አልፈልግም",
+            "ብዙ ሰዎች አሉ"
+          ],
+          "localizations": {
+            "en": "Select the polite request for one kilo.",
+            "am": "አንድ ኪሎ ስጠኝ እባክህ የሚለውን ሐረግ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Find the phrase with ኪሎ!",
+            "adultNotes": "Call attention to polite markers እባክህ and the object marker ስጠኝ." 
+          }
+        },
+        {
+          "id": "L2-Daily-Life-Market:L1:I4",
+          "type": "build",
+          "prompt": "Arrange the negotiation phrase ግዢውን በቅናሽ ስጡኝ (Give me a discount on the purchase).",
+          "target": "ግዢውን በቅናሽ ስጡኝ",
+          "pieces": [
+            "ግዢውን",
+            "በቅናሽ",
+            "ስጡኝ",
+            "እባክህ"
+          ],
+          "distractors": [
+            "እባክህ"
+          ],
+          "localizations": {
+            "en": "Build the phrase for requesting a discount.",
+            "am": "ግዢውን በቅናሽ ስጡኝ የሚለውን ሐረግ ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Put the words together, then act out bargaining!",
+            "adultNotes": "Encourage body language practice such as open palms to keep negotiations friendly."
+          }
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Paying and Parting",
+      "metadata": {
+        "difficulty": "upper-intermediate",
+        "ageRange": "13+",
+        "cefr": "B1"
+      },
+      "items": [
+        {
+          "id": "L2-Daily-Life-Market:L2:I1",
+          "type": "learn",
+          "prompt": "Learn ጠቅላላው ስንት ይሆናል? (How much will it be altogether?).",
+          "word": "ጠቅላላው ስንት ይሆናል?",
+          "latin": "ṭäqəlalaw sənt yihonal?",
+          "meaning": "How much is the total?",
+          "audio": {
+            "uri": "https://audio.amharicflow.app/level2/market/teqlalaw-sent-yihonal.m4a",
+            "label": "Native speaker — ጠቅላላው ስንት ይሆናል?"
+          },
+          "distractors": [],
+          "localizations": {
+            "en": "Ask for the total price.",
+            "am": "ጠቅላላ ዋጋውን ይጠይቁ."
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Cup your hands like you're holding all your groceries and ask the question!",
+            "adultNotes": "Explain how ጠቅላላው acts as an adjective meaning ‘entire’."
+          }
+        },
+        {
+          "id": "L2-Daily-Life-Market:L2:I2",
+          "type": "choice",
+          "prompt": "Select the reply meaning ‘That will be five hundred birr.’",
+          "choices": [
+            "አምስት መቶ ብር ይሆናል",
+            "ሁሉም ነገር ተወድቋል",
+            "እንግዲኛ ምን ትፈልጋለህ?",
+            "ሌሎችን ተመልከት"
+          ],
+          "answer": "አምስት መቶ ብር ይሆናል",
+          "distractors": [
+            "ሁሉም ነገር ተወድቋል",
+            "እንግዲኛ ምን ትፈልጋለህ?",
+            "ሌሎችን ተመልከት"
+          ],
+          "localizations": {
+            "en": "Pick the sentence quoting five hundred birr.",
+            "am": "አምስት መቶ ብር ይሆናል የሚለውን ሐረግ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Look for the number አምስት!",
+            "adultNotes": "Encourage scanning for numerals or their written forms to quickly grasp totals."
+          }
+        },
+        {
+          "id": "L2-Daily-Life-Market:L2:I3",
+          "type": "build",
+          "prompt": "Arrange የገንዘብ መቀበያ አልሆነም (The cash register isn't working).",
+          "target": "የገንዘብ መቀበያ አልሆነም",
+          "pieces": [
+            "የገንዘብ",
+            "መቀበያ",
+            "አልሆነም",
+            "እንግዲኛ"
+          ],
+          "distractors": [
+            "እንግዲኛ"
+          ],
+          "localizations": {
+            "en": "Build the sentence about a broken cash register.",
+            "am": "የገንዘብ መቀበያ አልሆነም የሚለውን ሐረግ ያቀናብሩ."
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Put the pieces in order, then make a surprised face!",
+            "adultNotes": "Discuss how negatives form with አል...ም and how compound nouns link with የ."
+          }
+        },
+        {
+          "id": "L2-Daily-Life-Market:L2:I4",
+          "type": "choice",
+          "prompt": "Which question checks if mobile payment is accepted?",
+          "choices": [
+            "በመሣሪያ ክፍያ ትቀበላላችሁ?",
+            "በቅድሚያ መጣሁ",
+            "ስልኬን አጣሁ",
+            "እንግዲኛ ተመለስ"
+          ],
+          "answer": "በመሣሪያ ክፍያ ትቀበላላችሁ?",
+          "distractors": [
+            "በቅድሚያ መጣሁ",
+            "ስልኬን አጣሁ",
+            "እንግዲኛ ተመለስ"
+          ],
+          "localizations": {
+            "en": "Select the question asking about mobile payments.",
+            "am": "በመሣሪያ ክፍያ ትቀበላላችሁ? የሚለውን ጥያቄ ይምረጡ."
+          },
+          "metadata": {
+            "difficulty": "upper-intermediate",
+            "ageRange": "13+",
+            "cefr": "B1"
+          },
+          "recommended": {
+            "age": {
+              "label": "13+",
+              "min": 13
+            },
+            "difficulty": "upper-intermediate"
+          },
+          "scaffolding": {
+            "kidCopy": "Find the question with ክፍያ (payment)!",
+            "adultNotes": "Point out plural polite ending ት...ላላችሁ for addressing shop staff respectfully."
+          }
+        }
+      ]
+    }
+  ]
+}

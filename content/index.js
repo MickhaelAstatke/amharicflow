@@ -15,6 +15,10 @@ const loaders = {
   'units/A1-Vocab-Food.json': () => require('./units/A1-Vocab-Food.json'),
   'units/A1-Grammar-Pronouns.json': () => require('./units/A1-Grammar-Pronouns.json'),
   'units/A1-Story-Merkato.json': () => require('./units/A1-Story-Merkato.json'),
+  'units/L1-Vocabulary-Greetings.json': () => require('./units/L1-Vocabulary-Greetings.json'),
+  'units/L2-Daily-Life-Market.json': () => require('./units/L2-Daily-Life-Market.json'),
+  'units/L3-Grammar-Connectors.json': () => require('./units/L3-Grammar-Connectors.json'),
+  'units/L4-Literature-Proverbs.json': () => require('./units/L4-Literature-Proverbs.json'),
 };
 
 export const contentManifest = manifest;
