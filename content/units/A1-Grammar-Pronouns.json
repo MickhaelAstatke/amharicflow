@@ -16,6 +16,7 @@
           "word": "እኔ",
           "latin": "ənä",
           "meaning": "I / me",
+          "audio": { "uri": "https://audio.amharicflow.app/pronouns/ene.m4a", "label": "Native speaker — እኔ (I)" },
           "distractors": [],
           "localizations": { "en": "Learn the pronoun I.", "am": "የእኔ ስምን ይማሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "word": "አንተ",
           "latin": "anta",
           "meaning": "you (masc.)",
+          "audio": { "uri": "https://audio.amharicflow.app/pronouns/anta.m4a", "label": "Native speaker — አንተ (you masculine)" },
           "distractors": [],
           "localizations": { "en": "Learn the pronoun you (male).", "am": "የአንተን ቃል ይወቁ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }

@@ -16,6 +16,7 @@
           "char": "ሰ",
           "latin": "sä",
           "meaning": "s as in sun",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/sa/sa.m4a", "label": "Native speaker — ሰ (sä)" },
           "distractors": [],
           "localizations": { "en": "Learn the fidel letter sä.", "am": "የሰ ፊደልን ይሰሙ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "char": "ሱ",
           "latin": "su",
           "meaning": "soo sound",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/sa/su.m4a", "label": "Native speaker — ሱ (su)" },
           "distractors": [],
           "localizations": { "en": "Practice the syllable su.", "am": "ሱን ይናገሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }

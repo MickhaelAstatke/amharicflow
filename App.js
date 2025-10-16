@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, FlatList, StyleSheet, SafeAreaView, Alert, ScrollView } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, FlatList, StyleSheet, SafeAreaView, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import { Audio } from 'expo-av';
+import * as FileSystem from 'expo-file-system';
 import { contentManifest, loadContent } from './content';
 
 // Pure helper for tests and UI: check if picked pieces form target (exact order)
@@ -66,6 +68,61 @@ function scheduleCard(card, quality /* 0..5 */) {
     intervalDays: I,
     easiness: EF,
     dueAt: Date.now() + I * 24 * 3600 * 1000
+  };
+}
+
+
+const SPEAK_TARGET = {
+  script: 'ሰላም',
+  transliteration: 'selam',
+  locale: 'am-ET',
+};
+
+async function scorePronunciation(uri, target = SPEAK_TARGET) {
+  if (!uri) {
+    throw new Error('No recording to score.');
+  }
+
+  const scoringUrl = process.env?.EXPO_PUBLIC_SCORING_URL;
+  const scoringToken = process.env?.EXPO_PUBLIC_SCORING_TOKEN;
+
+  if (scoringUrl) {
+    const encoding = FileSystem?.EncodingType?.Base64;
+    if (!encoding) {
+      throw new Error('FileSystem base64 encoding unavailable.');
+    }
+    const audioBase64 = await FileSystem.readAsStringAsync(uri, { encoding });
+    const response = await fetch(scoringUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(scoringToken ? { Authorization: `Bearer ${scoringToken}` } : {}),
+      },
+      body: JSON.stringify({
+        audio: audioBase64,
+        format: 'm4a',
+        target,
+      }),
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(`Scoring service error: ${message}`);
+    }
+
+    const payload = await response.json();
+    return payload;
+  }
+
+  // Fallback mock scoring path for development/offline environments.
+  return {
+    score: 82,
+    transcript: target.transliteration,
+    phonemes: [
+      { symbol: 'sə', accuracy: 0.78, tip: 'Lighten the first s sound and start with a soft breath.' },
+      { symbol: 'la', accuracy: 0.9, tip: 'Smooth syllable — keep that lateral sound relaxed.' },
+      { symbol: 'm', accuracy: 0.7, tip: 'Close the lips fully at the end to land the /m/ clearly.' },
+    ],
   };
 }
 
@@ -301,6 +358,92 @@ const LessonScreen = ({ route }) => {
   useEffect(() => { setIndex(0); }, [lessonIndex, unit?.id]);
   const item = lesson?.items?.[index];
 
+  const [soundState, setSoundState] = useState('idle');
+  const [soundError, setSoundError] = useState(null);
+  const playbackRef = useRef(null);
+  const resolvedAudioSource = useMemo(() => {
+    if (!item?.audio) return null;
+    if (item.audio.require) return item.audio.require;
+    if (item.audio.uri) return { uri: item.audio.uri };
+    return null;
+  }, [item]);
+  const hasAudio = !!resolvedAudioSource;
+  const audioButtonLabel = soundState === 'loading'
+    ? 'Loading audio…'
+    : soundState === 'playing'
+      ? 'Playing…'
+      : soundState === 'finished'
+        ? 'Replay audio'
+        : 'Play audio';
+
+  const cleanupSound = useCallback(async () => {
+    if (playbackRef.current) {
+      try { await playbackRef.current.stopAsync(); } catch (_) {}
+      try { await playbackRef.current.unloadAsync(); } catch (_) {}
+      playbackRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setSoundError(null);
+      await cleanupSound();
+      if (!resolvedAudioSource) {
+        setSoundState('idle');
+        return;
+      }
+      setSoundState('loading');
+      try {
+        const { sound } = await Audio.Sound.createAsync(resolvedAudioSource, { shouldPlay: false });
+        if (cancelled) {
+          await sound.unloadAsync();
+          return;
+        }
+        playbackRef.current = sound;
+        sound.setOnPlaybackStatusUpdate((status) => {
+          if (!status.isLoaded) {
+            setSoundState('error');
+            setSoundError(new Error(status.error || 'Audio not loaded'));
+            return;
+          }
+          if (status.isBuffering) {
+            setSoundState('loading');
+          } else if (status.isPlaying) {
+            setSoundState('playing');
+          } else if (status.didJustFinish) {
+            setSoundState('finished');
+          } else {
+            setSoundState('ready');
+          }
+        });
+        setSoundState('ready');
+      } catch (err) {
+        if (!cancelled) {
+          console.warn('Failed to load audio', err);
+          setSoundState('error');
+          setSoundError(err);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+      cleanupSound();
+    };
+  }, [cleanupSound, resolvedAudioSource]);
+
+  const handlePlayAudio = useCallback(async () => {
+    if (!playbackRef.current) return;
+    try {
+      setSoundState('loading');
+      await playbackRef.current.replayAsync();
+    } catch (err) {
+      console.warn('Failed to play audio', err);
+      setSoundError(err);
+      setSoundState('error');
+    }
+  }, []);
+
   // ---- Build-the-word state (only used when item.type === 'build') ----
   const [picked, setPicked] = useState([]);          // the characters chosen in order
   const [usedIdx, setUsedIdx] = useState(new Set()); // indexes of item.pieces already chosen
@@ -436,6 +579,22 @@ const LessonScreen = ({ route }) => {
             <Text style={{ fontSize: 16, color: '#555' }}>
               {item.latin}{item.meaning ? ` · ${item.meaning}` : ''}
             </Text>
+            {hasAudio && (
+              <View style={styles.audioBlock}>
+                <Button
+                  title={audioButtonLabel}
+                  onPress={handlePlayAudio}
+                  disabled={soundState === 'loading' || soundState === 'playing'}
+                />
+                {soundState === 'loading' && <ActivityIndicator style={{ marginTop: 8 }} />}
+                {soundState === 'error' && soundError && (
+                  <Text style={styles.audioError}>Audio unavailable: {soundError.message}</Text>
+                )}
+                {item.audio?.label && (
+                  <Text style={styles.audioCaption}>{item.audio.label}</Text>
+                )}
+              </View>
+            )}
             <Button title="Continue" onPress={next} style={{ marginTop: 12 }} />
           </View>
         )}
@@ -540,24 +699,250 @@ const SpeakScreen = () => {
   const { premium } = React.useContext(AppContext);
   const [status, setStatus] = useState('idle');
   const [uri, setUri] = useState(null);
+  const [error, setError] = useState(null);
+  const [waveform, setWaveform] = useState([]);
+  const [score, setScore] = useState(null);
+  const [playbackState, setPlaybackState] = useState('idle');
+  const recordingRef = useRef(null);
+  const playbackRef = useRef(null);
 
-  const startRec = async () => {
-    if (!premium) { Alert.alert('Premium', 'Speaking Coach is a premium feature.'); return; }
-    // Rollup-safe stub: no expo-av here. Implement real recording later.
-    setStatus('recording');
-    setTimeout(() => { setStatus('done'); setUri('mock://recording.m4a'); Alert.alert('Pronunciation Score', '78/100 — focus on last syllable'); }, 1200);
-  };
+  const cleanupPlayback = useCallback(async () => {
+    if (playbackRef.current) {
+      try { await playbackRef.current.stopAsync(); } catch (_) {}
+      try { await playbackRef.current.unloadAsync(); } catch (_) {}
+      playbackRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (recordingRef.current) {
+        recordingRef.current.stopAndUnloadAsync().catch(() => {});
+      }
+      cleanupPlayback();
+    };
+  }, [cleanupPlayback]);
+
+  const startRec = useCallback(async () => {
+    if (!premium) {
+      Alert.alert('Premium required', 'Speaking Coach is a premium feature.');
+      return;
+    }
+
+    try {
+      setError(null);
+      setScore(null);
+      setWaveform([]);
+      await cleanupPlayback();
+      setPlaybackState('idle');
+      setUri(null);
+      setStatus('requesting');
+
+      const permission = await Audio.requestPermissionsAsync();
+      if (permission.status !== 'granted') {
+        setStatus('idle');
+        Alert.alert('Microphone needed', 'Enable microphone access to practice speaking.');
+        return;
+      }
+
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+        interruptionModeIOS: Audio.INTERRUPTION_MODE_IOS_DO_NOT_MIX,
+        interruptionModeAndroid: Audio.INTERRUPTION_MODE_ANDROID_DO_NOT_MIX,
+        shouldDuckAndroid: true,
+        staysActiveInBackground: false,
+      });
+
+      const preset = Audio.RecordingOptionsPresets.HIGH_QUALITY;
+      const recordingOptions = {
+        ...preset,
+        android: {
+          ...(preset.android || {}),
+          meteringEnabled: true,
+        },
+        ios: {
+          ...(preset.ios || {}),
+          meteringEnabled: true,
+        },
+        web: {
+          ...(preset.web || {}),
+        },
+      };
+
+      const { recording } = await Audio.Recording.createAsync(
+        recordingOptions,
+        (statusUpdate) => {
+          if (statusUpdate.metering != null) {
+            setWaveform((prev) => {
+              const next = [...prev.slice(-40), statusUpdate.metering];
+              return next;
+            });
+          }
+        },
+        120
+      );
+
+      recordingRef.current = recording;
+      setStatus('recording');
+    } catch (err) {
+      console.error('startRec error', err);
+      setError(err);
+      setStatus('error');
+      Alert.alert('Recording error', err.message || 'Unable to start recording.');
+    }
+  }, [cleanupPlayback, premium]);
+
+  const stopRec = useCallback(async () => {
+    const recording = recordingRef.current;
+    if (!recording) return;
+
+    try {
+      setStatus('processing');
+      await recording.stopAndUnloadAsync();
+      const newUri = recording.getURI();
+      recordingRef.current = null;
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: false,
+        playsInSilentModeIOS: true,
+      });
+      setUri(newUri);
+      setStatus('uploading');
+      const result = await scorePronunciation(newUri, SPEAK_TARGET);
+      setScore(result);
+      setStatus('scored');
+    } catch (err) {
+      console.error('stopRec error', err);
+      setError(err);
+      setStatus('error');
+      Alert.alert('Processing error', err.message || 'Unable to complete recording.');
+    }
+  }, []);
+
+  const playRecording = useCallback(async () => {
+    if (!uri) return;
+    try {
+      setPlaybackState('loading');
+      if (!playbackRef.current) {
+        const { sound } = await Audio.Sound.createAsync({ uri });
+        playbackRef.current = sound;
+        sound.setOnPlaybackStatusUpdate((statusUpdate) => {
+          if (!statusUpdate.isLoaded) {
+            setPlaybackState('error');
+            return;
+          }
+          if (statusUpdate.isBuffering) {
+            setPlaybackState('loading');
+          } else if (statusUpdate.isPlaying) {
+            setPlaybackState('playing');
+          } else if (statusUpdate.didJustFinish) {
+            setPlaybackState('finished');
+          } else {
+            setPlaybackState('ready');
+          }
+        });
+      }
+      await playbackRef.current.replayAsync();
+    } catch (err) {
+      console.error('playRecording error', err);
+      setPlaybackState('error');
+      setError(err);
+    }
+  }, [uri]);
+
+  const isRecording = status === 'recording';
+  const isBusy = status === 'requesting' || status === 'processing' || status === 'uploading';
+  const startLabel = status === 'uploading' ? 'Uploading…'
+    : status === 'processing' ? 'Processing…'
+      : status === 'requesting' ? 'Preparing…'
+        : 'Start recording';
+  const playbackLabel = playbackState === 'loading' ? 'Loading…'
+    : playbackState === 'playing' ? 'Playing…'
+      : 'Replay attempt';
+  const rawScore = score?.score ?? score?.overallScore ?? score?.overall ?? null;
+  const displayScore = rawScore != null
+    ? (rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore))
+    : null;
 
   return (
     <SafeAreaView style={styles.containerPad}>
-      <Text style={styles.h2}>Speak: ሰላም (selam)</Text>
-      <Text style={styles.sub}>Repeat after the native speaker</Text>
+      <Text style={styles.h2}>Speak: {SPEAK_TARGET.script} ({SPEAK_TARGET.transliteration})</Text>
+      <Text style={styles.sub}>Repeat after the native speaker and get pronunciation tips.</Text>
+
       <View style={styles.rowLeft}>
-        {status !== 'recording' && <Button title="Record" onPress={startRec} />}
-        {status === 'recording' && <Button title="Recording…" onPress={() => {}} />}
+        {!isRecording && (
+          <Button
+            title={startLabel}
+            onPress={startRec}
+            disabled={isBusy || !premium}
+          />
+        )}
+        {isRecording && (
+          <Button title="Stop" onPress={stopRec} />
+        )}
       </View>
-      {uri && <Text style={{marginTop:10, color:'#555'}}>Saved: {uri}</Text>}
-      <Text style={{marginTop:20, color:'#888'}}>Premium gate is active for recording</Text>
+
+      {!premium && (
+        <Text style={styles.premiumNotice}>Upgrade to Premium to unlock Speaking Coach.</Text>
+      )}
+
+      {isRecording && waveform.length > 0 && (
+        <View style={styles.waveform}>
+          {waveform.map((value, idx) => {
+            const height = Math.max(6, 70 + value);
+            return <View key={idx} style={[styles.waveformBar, { height }]} />;
+          })}
+        </View>
+      )}
+
+      {status === 'uploading' && (
+        <View style={styles.card}>
+          <Text style={{ fontWeight: '600' }}>Uploading recording securely…</Text>
+          <Text style={{ color: '#666', marginTop: 4 }}>Scoring your pronunciation with the cloud coach.</Text>
+        </View>
+      )}
+
+      {uri && (
+        <View style={[styles.rowLeft, { marginTop: 16 }]}> 
+          <Button
+            title={playbackLabel}
+            onPress={playRecording}
+            disabled={playbackState === 'loading' || playbackState === 'playing'}
+          />
+          <Button
+            title="Try again"
+            variant="outline"
+            onPress={startRec}
+            disabled={isRecording || isBusy || !premium}
+            style={{ marginLeft: 12 }}
+          />
+        </View>
+      )}
+
+      {displayScore != null && (
+        <View style={[styles.card, { marginTop: 20 }]}> 
+          <Text style={{ fontWeight: '700', fontSize: 18 }}>Score: {displayScore}/100</Text>
+          {score?.transcript && (
+            <Text style={{ color: '#555', marginTop: 4 }}>Model heard: {score.transcript}</Text>
+          )}
+          <Text style={{ color: '#333', marginTop: 12, fontWeight: '600' }}>Phoneme feedback</Text>
+          {Array.isArray(score?.phonemes) && score.phonemes.map((p, idx) => {
+            const accuracyValue = p.accuracy ?? 0;
+            const percent = accuracyValue <= 1 ? Math.round(accuracyValue * 100) : Math.round(accuracyValue);
+            return (
+              <View key={idx} style={styles.phonemeRow}>
+                <Text style={styles.phonemeSymbol}>{p.symbol}</Text>
+                <Text style={styles.phonemeAccuracy}>{percent}%</Text>
+                <Text style={styles.phonemeTip}>{p.tip}</Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+
+      {error && (
+        <Text style={{ marginTop: 16, color: '#b91c1c' }}>{error.message}</Text>
+      )}
     </SafeAreaView>
   );
 };
@@ -638,6 +1023,13 @@ export default function App() {
   const appState = useAppState();
   const contentState = useContentState();
   const [tab, setTab] = useState('Home');
+  useEffect(() => {
+    Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+      playsInSilentModeIOS: true,
+      staysActiveInBackground: false,
+    }).catch(() => {});
+  }, []);
   const [route, setRoute] = useState(null);
 
   useEffect(() => {
@@ -695,6 +1087,18 @@ const styles = StyleSheet.create({
   cardTitle: { fontWeight:'700', marginBottom:8, fontSize:16 },
   lessonRow: { flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginVertical:6 },
   lessonBox: { borderWidth:1, borderColor:'#eee', borderRadius:16, padding:16, marginVertical:12 },
+
+  audioBlock: { marginTop: 16, alignItems: 'center' },
+  audioCaption: { marginTop: 6, color: '#777', fontSize: 12 },
+  audioError: { marginTop: 6, color: '#b91c1c', textAlign: 'center' },
+
+  waveform: { flexDirection: 'row', alignItems: 'flex-end', height: 80, marginTop: 20, borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 12, paddingHorizontal: 8, backgroundColor: '#f8fafc' },
+  waveformBar: { width: 4, marginHorizontal: 1, borderRadius: 2, backgroundColor: '#0ea5e9' },
+  premiumNotice: { marginTop: 12, color: '#b45309' },
+  phonemeRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 8 },
+  phonemeSymbol: { width: 48, fontWeight: '700', color: '#111' },
+  phonemeAccuracy: { width: 60, color: '#0f172a', fontWeight: '600' },
+  phonemeTip: { flex: 1, color: '#475569' },
 
   stat: { borderWidth:1, borderColor:'#eee', padding:12, borderRadius:12, minWidth:90, alignItems:'center' },
   statLabel: { fontSize:12, color:'#666' },

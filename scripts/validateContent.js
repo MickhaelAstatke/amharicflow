@@ -53,6 +53,9 @@ function validateItem(item, label, errors) {
       if (!item.latin) {
         errors.push(`${label} learn item missing latin transcription.`);
       }
+      if (!item.audio || typeof item.audio !== 'object' || !item.audio.uri) {
+        errors.push(`${label} learn item missing audio.uri.`);
+      }
       break;
     }
     case 'choice': {

@@ -16,6 +16,7 @@
           "char": "ለ",
           "latin": "lä",
           "meaning": "l as in lake",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/la/la.m4a", "label": "Native speaker — ለ (lä)" },
           "distractors": [],
           "localizations": { "en": "Learn the fidel letter lä.", "am": "የለ ፊደልን ይመልከቱ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "char": "ሉ",
           "latin": "lu",
           "meaning": "loo sound",
+          "audio": { "uri": "https://audio.amharicflow.app/fidel/la/lu.m4a", "label": "Native speaker — ሉ (lu)" },
           "distractors": [],
           "localizations": { "en": "Practice the syllable lu.", "am": "ሉ ድምጽን ይድገሙ." },
           "metadata": { "difficulty": "beginner", "ageRange": "8+", "cefr": "A1" }

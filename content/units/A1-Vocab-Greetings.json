@@ -16,6 +16,7 @@
           "word": "ሰላም",
           "latin": "selam",
           "meaning": "peace / hello",
+          "audio": { "uri": "https://audio.amharicflow.app/vocab/greetings/selam.m4a", "label": "Native speaker — ሰላም (hello)" },
           "distractors": [],
           "localizations": { "en": "Learn the greeting selam.", "am": "የሰላም ሰላምታን ይማሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
@@ -27,6 +28,7 @@
           "word": "እንዴት ነህ?",
           "latin": "endet näh?",
           "meaning": "How are you? (to a male)",
+          "audio": { "uri": "https://audio.amharicflow.app/vocab/greetings/endet-neh.m4a", "label": "Native speaker — እንዴት ነህ?" },
           "distractors": [],
           "localizations": { "en": "Learn to say endet näh?", "am": "\u12A5\u1295\u1304\u1275 \u1290\u1205? በመለስ ይማሩ." },
           "metadata": { "difficulty": "beginner", "ageRange": "12+", "cefr": "A1" }
