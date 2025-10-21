@@ -1,5 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, FlatList, StyleSheet, SafeAreaView, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  StyleSheet,
+  SafeAreaView,
+  Alert,
+  ScrollView,
+  ActivityIndicator,
+  TextInput,
+} from 'react-native';
 import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system';
 import { contentManifest, loadContent } from './content';
@@ -2318,18 +2329,24 @@ const PROFICIENCY_OPTIONS = [
 
 const ProfileSetupScreen = ({ onComplete, onCancel }) => {
   const { profile, profileStatus, profileError, updateProfile } = React.useContext(AppContext);
+  const [name, setName] = useState(profile?.name || '');
+  const [motivation, setMotivation] = useState(profile?.motivation || '');
   const [ageRange, setAgeRange] = useState(profile?.ageRange || null);
   const [goals, setGoals] = useState(profile?.goals || []);
   const [proficiency, setProficiency] = useState(profile?.proficiency || 'beginner');
   const [localMessage, setLocalMessage] = useState(null);
+  const [showNameError, setShowNameError] = useState(false);
   const saving = profileStatus === 'saving';
   const { typography, spacingStyles, palette } = useDesignSystem();
 
   useEffect(() => {
     if (!profile) return;
+    setName(profile.name || '');
+    setMotivation(profile.motivation || '');
     setAgeRange(profile.ageRange || null);
     setGoals(profile.goals || []);
     setProficiency(profile.proficiency || 'beginner');
+    setShowNameError(false);
   }, [profile]);
 
   const toggleGoal = (value) => {
@@ -2343,11 +2360,27 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
 
   const handleSave = async () => {
     setLocalMessage(null);
+    const trimmedName = name.trim();
+    const trimmedMotivation = motivation.trim();
+    if (!trimmedName) {
+      setShowNameError(true);
+      setLocalMessage({ type: 'error', text: 'Share your name so we can personalize encouragement and reminders.' });
+      return;
+    }
+    if (showNameError) {
+      setShowNameError(false);
+    }
     if (!ageRange || !proficiency) {
       setLocalMessage({ type: 'error', text: 'Select your age range and proficiency level to personalize lessons.' });
       return;
     }
-    const result = await updateProfile({ ageRange, goals, proficiency });
+    const result = await updateProfile({
+      name: trimmedName,
+      motivation: trimmedMotivation || null,
+      ageRange,
+      goals,
+      proficiency,
+    });
     if (result.ok) {
       setLocalMessage({ type: 'success', text: 'Profile saved! Adaptive lessons unlocked.' });
       onComplete?.(result.profile);
@@ -2360,6 +2393,43 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
     <View>
       <Text style={styles.cardTitle}>Set up your learning profile</Text>
       <Text style={styles.sectionNote}>Personalize lessons for your age, goals, and experience.</Text>
+
+      <Text style={[styles.cardTitle, spacingStyles.mtMd]}>Your name</Text>
+      <TextInput
+        style={[styles.textInput, showNameError && styles.textInputError]}
+        value={name}
+        onChangeText={(value) => {
+          setName(value);
+          if (showNameError && value.trim()) {
+            setShowNameError(false);
+            setLocalMessage((prev) => (prev?.type === 'error' ? null : prev));
+          }
+        }}
+        placeholder="e.g. Selam"
+        editable={!saving}
+        autoCapitalize="words"
+        accessibilityLabel="Learner name"
+        returnKeyType="next"
+      />
+      {showNameError && (
+        <Text style={[styles.sectionNote, { color: palette.danger }]}>Add your name to continue.</Text>
+      )}
+
+      <Text style={[styles.cardTitle, spacingStyles.mtMd]}>What motivates you?</Text>
+      <Text style={styles.sectionNote}>Optional — add a short note we can show when practice feels tough.</Text>
+      <TextInput
+        style={[styles.textArea]}
+        value={motivation}
+        onChangeText={setMotivation}
+        placeholder="I want to speak with family in Addis..."
+        editable={!saving}
+        multiline
+        numberOfLines={3}
+        maxLength={280}
+        accessibilityLabel="Motivation note (optional)"
+        textAlignVertical="top"
+        returnKeyType="done"
+      />
 
       <Text style={[styles.cardTitle, spacingStyles.mtMd]}>Age group</Text>
       {AGE_OPTIONS.map((opt) => {
@@ -2430,7 +2500,11 @@ const ProfileSetupScreen = ({ onComplete, onCancel }) => {
           <Button
             title="Cancel"
             variant="outline"
-            onPress={() => { setLocalMessage(null); onCancel(); }}
+            onPress={() => {
+              setLocalMessage(null);
+              setShowNameError(false);
+              onCancel();
+            }}
             style={spacingStyles.mlSm}
           />
         )}
@@ -2443,6 +2517,10 @@ const ProfileScreen = () => {
   const { xp, streak, premium, setPremium, profile, profileStatus, profileError, performance } = React.useContext(AppContext);
   const [editing, setEditing] = useState(false);
   const needsProfile = !profile;
+  const nameLabel = profile?.name ? profile.name : 'Not set';
+  const motivationLabel = profile?.motivation
+    ? profile.motivation
+    : 'Add a motivation note to keep your practice on track.';
   const ageLabel = profile?.ageRange ? (AGE_GROUP_RULES[profile.ageRange]?.label || profile.ageRange) : 'Not set';
   const goalLabel = profile?.goals?.length
     ? profile.goals.map((goal) => goal.split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ')).join(', ')
@@ -2515,6 +2593,8 @@ const ProfileScreen = () => {
         ) : (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Profile summary</Text>
+            <Text style={styles.sectionNote}>Name: {nameLabel}</Text>
+            <Text style={styles.sectionNote}>Motivation: {motivationLabel}</Text>
             <Text style={styles.sectionNote}>Age range: {ageLabel}</Text>
             <Text style={styles.sectionNote}>Goals: {goalLabel}</Text>
             <Text style={styles.sectionNote}>Proficiency: {proficiencyLabel}</Text>
@@ -2595,6 +2675,14 @@ function runSelfTests() {
     results.push({ name: 'Onboarding blocks access when pending', pass: blocked === ONBOARDING_PHASES.profile });
     const ready = resolveOnboardingPhase({ profileStatus: 'ready', profile: { id: 'p1' }, onboardingStatus: 'complete' });
     results.push({ name: 'Onboarding allows access once complete', pass: ready === ONBOARDING_PHASES.ready });
+  }
+
+  {
+    const sample = { name: 'Sena', motivation: 'Practice daily to talk with family.' };
+    const serialized = toJSON(sample);
+    const restored = fromJSON(serialized, null);
+    results.push({ name: 'Profile stores learner name', pass: restored?.name === sample.name });
+    results.push({ name: 'Profile stores motivation note', pass: restored?.motivation === sample.motivation });
   }
 
   return results;
@@ -2818,6 +2906,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.lg,
     backgroundColor: basePalette.surface,
+  },
+
+  textInput: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: basePalette.surface,
+    color: basePalette.text,
+    marginTop: spacing.xs,
+  },
+  textInputError: {
+    borderColor: basePalette.danger,
+  },
+  textArea: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: basePalette.border,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: basePalette.surface,
+    color: basePalette.text,
+    minHeight: 96,
+    marginTop: spacing.xs,
   },
 
   quizOption: {
