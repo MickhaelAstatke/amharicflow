@@ -111,6 +111,33 @@ export const store = {
   }
 };
 
+const ONBOARDING_FLAG_KEY = 'onboardingStatus';
+
+export const ONBOARDING_PHASES = {
+  loading: 'loading',
+  profile: 'profile',
+  ready: 'ready',
+};
+
+export const resolveOnboardingPhase = ({ profileStatus, profile, onboardingStatus }) => {
+  if (profileStatus === 'loading' || onboardingStatus === 'unknown') {
+    return ONBOARDING_PHASES.loading;
+  }
+  if (profileStatus === 'saving') {
+    return ONBOARDING_PHASES.profile;
+  }
+  if (profileStatus === 'empty') {
+    return ONBOARDING_PHASES.profile;
+  }
+  if (onboardingStatus === 'pending') {
+    return ONBOARDING_PHASES.profile;
+  }
+  if (!profile) {
+    return ONBOARDING_PHASES.profile;
+  }
+  return ONBOARDING_PHASES.ready;
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const QUALITY_SCALE = [
@@ -519,6 +546,7 @@ const useAppState = () => {
   const [profile, setProfile] = useState(null);
   const [profileStatus, setProfileStatus] = useState('loading');
   const [profileError, setProfileError] = useState(null);
+  const [onboardingStatus, setOnboardingStatus] = useState('unknown');
   const [performance, setPerformance] = useState({
     rollingAccuracy: 0.75,
     totalReviews: 0,
@@ -542,6 +570,7 @@ const useAppState = () => {
         checkpointProgress: await store.get('checkpointProgress', {}),
         profile: await store.get('profile', null),
         performance: await store.get('performanceMetrics', null),
+        onboarding: await store.get(ONBOARDING_FLAG_KEY, null),
       };
 
       if (cancelled) return;
@@ -559,6 +588,11 @@ const useAppState = () => {
       } else {
         setProfile(null);
         setProfileStatus('empty');
+      }
+      const initialOnboardingStatus = localState.onboarding || (localState.profile ? 'complete' : 'pending');
+      setOnboardingStatus(initialOnboardingStatus);
+      if (!localState.onboarding) {
+        await store.hydrate(ONBOARDING_FLAG_KEY, initialOnboardingStatus);
       }
       setProfileError(null);
       if (localState.performance) {
@@ -623,6 +657,8 @@ const useAppState = () => {
             setProfile(merged.profile);
             await store.hydrate('profile', merged.profile);
             setProfileStatus('ready');
+            setOnboardingStatus('complete');
+            await store.hydrate(ONBOARDING_FLAG_KEY, 'complete');
           }
           if (merged.performanceMetrics) {
             setPerformance({
@@ -705,6 +741,8 @@ const useAppState = () => {
       setProfile(synced);
       await store.set('profile', synced);
       setProfileStatus('ready');
+      setOnboardingStatus('complete');
+      await store.set(ONBOARDING_FLAG_KEY, 'complete', { localOnly: true });
       return { ok: true, profile: synced };
     }
     setProfileStatus('ready');
@@ -819,6 +857,7 @@ const useAppState = () => {
     performance,
     session,
     syncStatus,
+    onboardingStatus,
   };
   return value;
 };
@@ -2551,6 +2590,13 @@ function runSelfTests() {
     results.push({ name: 'Build handles punctuation', pass: isExactBuild(punctTarget, punctPicked) });
   }
 
+  {
+    const blocked = resolveOnboardingPhase({ profileStatus: 'empty', profile: null, onboardingStatus: 'pending' });
+    results.push({ name: 'Onboarding blocks access when pending', pass: blocked === ONBOARDING_PHASES.profile });
+    const ready = resolveOnboardingPhase({ profileStatus: 'ready', profile: { id: 'p1' }, onboardingStatus: 'complete' });
+    results.push({ name: 'Onboarding allows access once complete', pass: ready === ONBOARDING_PHASES.ready });
+  }
+
   return results;
 }
 
@@ -2581,6 +2627,13 @@ export default function App() {
   const contentState = useContentState();
   const [tab, setTab] = useState('Home');
   const { layout } = useDesignSystem();
+  const onboardingPhase = resolveOnboardingPhase({
+    profileStatus: appState.profileStatus,
+    profile: appState.profile,
+    onboardingStatus: appState.onboardingStatus,
+  });
+  const showLoadingProfile = onboardingPhase === ONBOARDING_PHASES.loading;
+  const blockForProfileSetup = onboardingPhase === ONBOARDING_PHASES.profile;
   useEffect(() => {
     Audio.setAudioModeAsync({
       allowsRecordingIOS: false,
@@ -2608,15 +2661,34 @@ export default function App() {
     <AppContext.Provider value={appState}>
       <ContentContext.Provider value={contentState}>
         <SafeAreaView style={layout.safeArea}>
-          <DSTabBar tabs={TAB_ITEMS} currentKey={tab} onChange={setTab} />
-          {tab === 'Home' && <HomeScreen go={go} />}
-          {tab === 'Learn' && <LearnScreen go={go} />}
-          {tab === 'Checkpoints' && <CheckpointsScreen />}
-          {tab === 'Lesson' && <LessonScreen route={route} />}
-          {tab === 'Review' && <ReviewScreen />}
-          {tab === 'Speak' && <SpeakScreen />}
-          {tab === 'Profile' && <ProfileScreen />}
-          {tab === 'Tests' && <TestsScreen />}
+          {showLoadingProfile ? (
+            <View style={styles.centered}>
+              <ActivityIndicator size="large" />
+              <Text style={[styles.sectionNote, { marginTop: spacing.md }]}>Loading your profile…</Text>
+            </View>
+          ) : blockForProfileSetup ? (
+            <View style={styles.containerPad}>
+              <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: spacing.lg }}>
+                <Text style={styles.h2}>Let’s personalize your lessons</Text>
+                <Text style={[styles.sectionNote, { marginTop: spacing.sm }]}>Answer a few quick questions to unlock AmharicFlow.</Text>
+                <View style={{ marginTop: spacing.lg }}>
+                  <ProfileSetupScreen />
+                </View>
+              </ScrollView>
+            </View>
+          ) : (
+            <>
+              <DSTabBar tabs={TAB_ITEMS} currentKey={tab} onChange={setTab} />
+              {tab === 'Home' && <HomeScreen go={go} />}
+              {tab === 'Learn' && <LearnScreen go={go} />}
+              {tab === 'Checkpoints' && <CheckpointsScreen />}
+              {tab === 'Lesson' && <LessonScreen route={route} />}
+              {tab === 'Review' && <ReviewScreen />}
+              {tab === 'Speak' && <SpeakScreen />}
+              {tab === 'Profile' && <ProfileScreen />}
+              {tab === 'Tests' && <TestsScreen />}
+            </>
+          )}
         </SafeAreaView>
       </ContentContext.Provider>
     </AppContext.Provider>
@@ -2740,6 +2812,13 @@ const styles = StyleSheet.create({
   optionChipHelper: { color: basePalette.textSubtle, fontSize: 12, marginTop: spacing.xs },
   optionChipHelperActive: { color: basePalette.surface },
   sectionNote: { color: basePalette.textSubtle, marginTop: spacing.xs },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+    backgroundColor: basePalette.surface,
+  },
 
   quizOption: {
     borderWidth: StyleSheet.hairlineWidth,
